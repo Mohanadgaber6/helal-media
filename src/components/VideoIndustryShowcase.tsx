@@ -162,8 +162,8 @@ export function VideoIndustryShowcase({ lang }: { lang: Locale }) {
 
 /**
  * Reusable Professional Video Thumbnail Overlay
- * Displays the optimized poster image with a cinematic vignette, hover zoom,
- * and centered play icon before playback and after video reset.
+ * Displays the optimized poster image with a cinematic vignette and hover zoom
+ * before playback and after video reset.
  */
 function VideoThumbnailCover({
   posterPath,
@@ -213,10 +213,10 @@ function VideoThumbnailCover({
       {/* Subtle Cinematic Vignette & Hover Glow Overlay */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-black/55 transition-opacity duration-500 group-hover/thumb:from-black/65 group-hover/thumb:via-brandPurple/10"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-black/50 transition-opacity duration-500 group-hover/thumb:from-black/70"
       />
 
-      {/* Centered Elegant Play Button */}
+      {/* Centered Elegant Play Button on Poster Cover */}
       <button
         type="button"
         onClick={(e) => {
@@ -225,7 +225,7 @@ function VideoThumbnailCover({
         }}
         aria-label={playLabel}
         data-testid="video-thumbnail-play-button"
-        className="relative z-20 m-auto flex h-16 w-16 items-center justify-center rounded-full border border-white/30 bg-black/65 text-alabaster shadow-[0_14px_38px_rgba(0,0,0,0.75)] backdrop-blur-md transition-all duration-300 group-hover/thumb:scale-110 group-hover/thumb:border-brandBlue group-hover/thumb:bg-brand-gradient group-hover/thumb:shadow-brandGlow focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
+        className="relative z-20 m-auto flex h-14 w-14 sm:h-16 sm:w-16 items-center justify-center rounded-full border border-white/30 bg-black/65 text-alabaster shadow-[0_14px_38px_rgba(0,0,0,0.75)] backdrop-blur-md transition-all duration-300 group-hover/thumb:scale-110 group-hover/thumb:border-brandBlue group-hover/thumb:bg-brand-gradient group-hover/thumb:shadow-brandGlow focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
       >
         <span
           aria-hidden="true"
@@ -242,6 +242,13 @@ function VideoThumbnailCover({
       </button>
     </div>
   );
+}
+
+function formatTime(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+  const mins = Math.floor(seconds / 60);
+  const secs = Math.floor(seconds % 60);
+  return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
 }
 
 function PlayableVideoCard({
@@ -267,10 +274,16 @@ function PlayableVideoCard({
 }) {
   const copy = getCopy(lang);
   const localRef = useRef<HTMLVideoElement | null>(null);
+  const [videoSrc, setVideoSrc] = useState<string>(
+    asset.localPath || `/api/video/${asset.driveFileId}`
+  );
+  const [triedProxy, setTriedProxy] = useState(false);
   const [hasStarted, setHasStarted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(asset.duration || 0);
   const [showEmbed, setShowEmbed] = useState(false);
 
   const numStr = String(index + 1).padStart(2, "0");
@@ -290,6 +303,34 @@ function PlayableVideoCard({
     }
   }, [isActive, showEmbed]);
 
+  const fallbackToProxyOrEmbed = useCallback(() => {
+    const proxyUrl = `/api/video/${asset.driveFileId}`;
+    if (!triedProxy && videoSrc !== proxyUrl) {
+      setTriedProxy(true);
+      setVideoSrc(proxyUrl);
+      setIsLoading(true);
+      window.setTimeout(() => {
+        const el = localRef.current;
+        if (el) {
+          el.load();
+          el.muted = isMuted;
+          el.play().catch(() => {
+            setIsLoading(false);
+            setShowEmbed(true);
+            setIsPlaying(true);
+            onPlay();
+          });
+        }
+      }, 30);
+      return;
+    }
+
+    setIsLoading(false);
+    setShowEmbed(true);
+    setIsPlaying(true);
+    onPlay();
+  }, [asset.driveFileId, isMuted, onPlay, triedProxy, videoSrc]);
+
   const startOrTogglePlay = () => {
     if (showEmbed) {
       return;
@@ -304,14 +345,11 @@ function PlayableVideoCard({
     }
 
     setHasStarted(true);
+    el.muted = isMuted;
     if (el.paused) {
       setIsLoading(true);
       el.play().catch(() => {
-        // Local file does not exist on cloud CDN, switch seamlessly to Google Drive stream
-        setIsLoading(false);
-        setShowEmbed(true);
-        setIsPlaying(true);
-        onPlay();
+        fallbackToProxyOrEmbed();
       });
     } else {
       el.pause();
@@ -332,25 +370,53 @@ function PlayableVideoCard({
     setIsPlaying(false);
     setIsLoading(false);
     setHasStarted(false);
+    setCurrentTime(0);
     onPause();
   };
 
-  const toggleMute = () => {
+  const toggleMute = (e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    const nextMuted = !isMuted;
+    setIsMuted(nextMuted);
     const el = localRef.current;
-    if (!el) return;
-    el.muted = !el.muted;
-    setIsMuted(el.muted);
+    if (el) {
+      el.muted = nextMuted;
+    }
   };
 
-  const requestFullscreen = () => {
+  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const nextTime = Number(e.target.value);
+    setCurrentTime(nextTime);
     const el = localRef.current;
+    if (el && Number.isFinite(nextTime)) {
+      try {
+        el.currentTime = nextTime;
+      } catch {
+        // ignore seek error if not ready
+      }
+    }
+  };
+
+  const requestFullscreen = (e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    const el = localRef.current as
+      | (HTMLVideoElement & { webkitEnterFullscreen?: () => void })
+      | null;
     if (!el) return;
     if (el.requestFullscreen) {
       el.requestFullscreen().catch(() => {});
+    } else if (typeof el.webkitEnterFullscreen === "function") {
+      try {
+        el.webkitEnterFullscreen();
+      } catch {
+        // ignore iOS fullscreen fallback errors
+      }
     }
   };
 
   const showThumbnailCover = !hasStarted && !isPlaying && !showEmbed;
+  const progressPercent =
+    duration > 0 ? Math.min(100, Math.max(0, (currentTime / duration) * 100)) : 0;
 
   return (
     <article
@@ -374,11 +440,11 @@ function PlayableVideoCard({
         ) : (
           <video
             ref={setRefs}
-            src={asset.localPath!}
+            src={videoSrc}
             poster={asset.posterPath || undefined}
             preload="none"
             playsInline
-            controls={isPlaying}
+            muted={isMuted}
             onPlay={() => {
               setHasStarted(true);
               setIsPlaying(true);
@@ -388,16 +454,25 @@ function PlayableVideoCard({
             onWaiting={() => setIsLoading(true)}
             onPlaying={() => setIsLoading(false)}
             onCanPlay={() => setIsLoading(false)}
+            onLoadedMetadata={(e) => {
+              const d = e.currentTarget.duration;
+              if (Number.isFinite(d) && d > 0) {
+                setDuration(d);
+              }
+            }}
+            onTimeUpdate={(e) => {
+              setCurrentTime(e.currentTarget.currentTime);
+            }}
             onPause={() => {
               setIsPlaying(false);
               setIsLoading(false);
               onPause();
             }}
             onEnded={() => {
-              // Automatically display the thumbnail again after the video finishes/resets
               setIsPlaying(false);
               setIsLoading(false);
               setHasStarted(false);
+              setCurrentTime(0);
               onPause();
             }}
             onVolumeChange={() => {
@@ -407,10 +482,7 @@ function PlayableVideoCard({
             }}
             onError={() => {
               if (hasStarted) {
-                setIsLoading(false);
-                setShowEmbed(true);
-                setIsPlaying(true);
-                onPlay();
+                fallbackToProxyOrEmbed();
               }
             }}
             aria-label={`${industryTitle} — Reel ${numStr}`}
@@ -431,29 +503,18 @@ function PlayableVideoCard({
           />
         )}
 
-        {/* Centered Play Button When Paused Mid-Stream */}
-        {!showThumbnailCover && !isPlaying && !isLoading && !showEmbed && (
-          <button
-            type="button"
-            onClick={startOrTogglePlay}
-            aria-label={copy.videosPage.playVideo}
-            className="z-20 absolute inset-0 m-auto flex h-16 w-16 items-center justify-center rounded-full border border-white/25 bg-black/70 text-lg text-alabaster shadow-[0_12px_32px_rgba(0,0,0,0.65)] backdrop-blur-md transition-all duration-300 hover:scale-110 hover:border-brandBlue hover:bg-brand-gradient focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
-          >
-            <span className="ms-0.5">▶</span>
-          </button>
-        )}
-
+        {/* Subtle Loading Spinner (only while buffering) */}
         {isLoading && (
           <div
             aria-hidden="true"
-            className="pointer-events-none z-20 absolute inset-0 m-auto flex h-14 w-14 items-center justify-center rounded-full border border-white/20 bg-black/75 backdrop-blur-md"
+            className="pointer-events-none z-20 absolute inset-0 m-auto flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-black/70 backdrop-blur-md"
           >
-            <span className="h-6 w-6 animate-spin rounded-full border-2 border-brandBlue border-t-transparent" />
+            <span className="h-5 w-5 animate-spin rounded-full border-2 border-brandBlue border-t-transparent" />
           </div>
         )}
 
-        {/* Top Quick Bar (Always accessible above thumbnail & video) */}
-        <div className="pointer-events-none z-20 absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-black/85 via-black/35 to-transparent p-3.5">
+        {/* Minimal Top Badge Bar (Industry Label + Reset Button Only — Does NOT clutter playback controls) */}
+        <div className="pointer-events-none z-20 absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-black/75 via-black/25 to-transparent p-3">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/65 backdrop-blur-md px-3 py-1 text-xs font-medium text-alabaster">
             <span
               className={`h-2 w-2 rounded-full ${
@@ -467,61 +528,195 @@ function PlayableVideoCard({
             </span>
           </span>
 
-          <div className="pointer-events-auto flex items-center gap-1.5">
-            {(hasStarted || showEmbed) && (
+          {(hasStarted || showEmbed) && (
+            <button
+              type="button"
+              onClick={resetToThumbnail}
+              aria-label={copy.videosPage.resetVideo}
+              title={copy.videosPage.resetVideo}
+              data-testid={`video-reset-${asset.id}`}
+              className="pointer-events-auto inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/75 text-xs text-alabaster transition hover:border-brandBlue hover:text-brandBlue focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
+            >
+              ↺
+            </button>
+          )}
+        </div>
+
+        {/* =====================================================================
+            Always-Visible Compact Bottom Control Bar (Requirements 8 & 9)
+            - Play/Pause, Progress Seek Bar, and Audio/Mute Toggle positioned at the BOTTOM.
+            - Audio/Mute button is ALWAYS visible (before and during playback, on mobile & desktop).
+            - Zero giant central playback overlays blocking faces or video content.
+           ===================================================================== */}
+        {!showEmbed && (
+          <div
+            dir="ltr"
+            data-testid={`video-bottom-controls-${asset.id}`}
+            onClick={(e) => e.stopPropagation()}
+            className="z-30 absolute inset-x-0 bottom-0 flex items-center justify-between gap-2.5 bg-gradient-to-t from-black/95 via-black/75 to-transparent px-3 pt-6 pb-3"
+          >
+            {/* Bottom-Left: Compact Play / Pause Button */}
+            <button
+              type="button"
+              onClick={startOrTogglePlay}
+              aria-label={
+                isPlaying
+                  ? copy.videosPage.pauseVideo
+                  : copy.videosPage.playVideo
+              }
+              data-testid={`video-play-toggle-${asset.id}`}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/25 bg-black/80 text-alabaster shadow-md backdrop-blur-md transition hover:border-brandBlue hover:bg-brandBlue/20 hover:text-brandBlue focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
+            >
+              {isPlaying ? (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  className="h-4 w-4"
+                  aria-hidden="true"
+                >
+                  <rect x="6" y="5" width="4" height="14" rx="1" />
+                  <rect x="14" y="5" width="4" height="14" rx="1" />
+                </svg>
+              ) : (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  className="h-4 w-4 translate-x-0.5"
+                  aria-hidden="true"
+                >
+                  <path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86a1 1 0 0 0-1.5.86Z" />
+                </svg>
+              )}
+            </button>
+
+            {/* Bottom-Center: Interactive Progress Seek Bar & Time */}
+            <div className="flex flex-1 items-center gap-2 min-w-0">
+              <div className="relative flex-1 flex items-center h-6">
+                <div className="w-full h-1.5 rounded-full bg-white/20 overflow-hidden">
+                  <div
+                    className="h-full bg-brand-gradient transition-all duration-100"
+                    style={{ width: `${progressPercent}%` }}
+                  />
+                </div>
+                <input
+                  type="range"
+                  min={0}
+                  max={duration > 0 ? duration : 100}
+                  step={0.1}
+                  value={currentTime}
+                  onChange={handleSeek}
+                  aria-label="Seek video timeline"
+                  data-testid={`video-seek-${asset.id}`}
+                  className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                />
+              </div>
+              <span className="shrink-0 font-mono text-[10px] sm:text-[11px] text-alabaster/85 tabular-nums">
+                {formatTime(currentTime)}
+                {duration > 0 ? ` / ${formatTime(duration)}` : ""}
+              </span>
+            </div>
+
+            {/* Bottom-Right: Always-Visible Audio/Mute Control + Fullscreen */}
+            <div className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
-                onClick={resetToThumbnail}
-                aria-label={copy.videosPage.resetVideo}
-                title={copy.videosPage.resetVideo}
-                data-testid={`video-reset-${asset.id}`}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/75 text-xs text-alabaster transition hover:border-brandBlue hover:text-brandBlue focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
+                onClick={toggleMute}
+                aria-pressed={isMuted}
+                aria-label={
+                  isMuted
+                    ? copy.videosPage.unmuteVideo
+                    : copy.videosPage.muteVideo
+                }
+                title={
+                  isMuted
+                    ? copy.videosPage.unmuteVideo
+                    : copy.videosPage.muteVideo
+                }
+                data-testid={`video-mute-toggle-${asset.id}`}
+                data-muted={isMuted ? "true" : "false"}
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-full border shadow-md backdrop-blur-md transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue ${
+                  isMuted
+                    ? "border-brandPink/60 bg-brandPink/20 text-brandPink hover:bg-brandPink/30"
+                    : "border-white/25 bg-black/80 text-alabaster hover:border-brandBlue hover:bg-brandBlue/20 hover:text-brandBlue"
+                }`}
               >
-                ↺
+                {isMuted ? (
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    className="h-4 w-4"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M11 5L6 9H2V15H6L11 19V5Z"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M22 9L16 15M16 9L22 15"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                ) : (
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    className="h-4 w-4"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M11 5L6 9H2V15H6L11 19V5Z"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                    <path
+                      d="M15.54 8.46C16.4774 9.39764 17.004 10.6692 17.004 11.995C17.004 13.3208 16.4774 14.5924 15.54 15.53"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                    <path
+                      d="M19.07 4.93C20.9447 6.80528 21.9979 9.34836 21.9979 12C21.9979 14.6516 20.9447 17.1947 19.07 19.07"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                )}
               </button>
-            )}
 
-            {!showEmbed && (
-              <>
-                <button
-                  type="button"
-                  onClick={startOrTogglePlay}
-                  aria-label={
-                    isPlaying
-                      ? copy.videosPage.pauseVideo
-                      : copy.videosPage.playVideo
-                  }
-                  data-testid={`video-play-toggle-${asset.id}`}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/75 text-xs text-alabaster transition hover:border-brandBlue hover:text-brandBlue focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
+              <button
+                type="button"
+                onClick={requestFullscreen}
+                aria-label={copy.videosPage.fullscreenVideo}
+                title={copy.videosPage.fullscreenVideo}
+                data-testid={`video-fullscreen-${asset.id}`}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-black/80 text-alabaster shadow-md backdrop-blur-md transition hover:border-brandBlue hover:bg-brandBlue/20 hover:text-brandBlue focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  className="h-4 w-4"
+                  aria-hidden="true"
                 >
-                  {isPlaying ? "❚❚" : "▶"}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={toggleMute}
-                  aria-label={
-                    isMuted
-                      ? copy.videosPage.unmuteVideo
-                      : copy.videosPage.muteVideo
-                  }
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/75 text-xs text-alabaster transition hover:border-brandBlue hover:text-brandBlue focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
-                >
-                  {isMuted ? "🔇" : "🔊"}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={requestFullscreen}
-                  aria-label={copy.videosPage.fullscreenVideo}
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/75 text-xs text-alabaster transition hover:border-brandBlue hover:text-brandBlue focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
-                >
-                  ⛶
-                </button>
-              </>
-            )}
+                  <path
+                    d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </article>
   );

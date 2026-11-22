@@ -65,16 +65,10 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
     await expect(headerContactCta).toContainText("Contact Us");
     await expect(headerContactCta).toHaveAttribute("href", "/en/contact");
 
-    // Task 6: Interactive Sound Toggle (OFF by default, toggles ON/OFF)
-    const soundToggle = page.getByTestId("sound-toggle");
-    await expect(soundToggle).toBeVisible();
-    await expect(soundToggle).toHaveAttribute("aria-pressed", "false");
-    await expect(soundToggle).toHaveAttribute("data-sound-state", "off");
-    await soundToggle.click();
-    await expect(soundToggle).toHaveAttribute("aria-pressed", "true");
-    await expect(soundToggle).toHaveAttribute("data-sound-state", "on");
-    await soundToggle.click();
-    await expect(soundToggle).toHaveAttribute("aria-pressed", "false");
+    // Requirement 1: Speaker/mute icon removed from top navigation bar
+    await expect(
+      page.getByTestId("site-header").getByTestId("sound-toggle")
+    ).toHaveCount(0);
 
     // Task 5: Persistent Floating WhatsApp Button (EN LTR bottom-right)
     const floatingWa = page.getByTestId("floating-whatsapp-button");
@@ -117,12 +111,12 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
     await expect(page).toHaveURL(/\/en#about$/);
     await expect(page.getByTestId("about-section")).toBeVisible();
 
-    // Global Footer contains exact email, all three phone numbers, and phone/WhatsApp action verification
+    // Global Footer contains exact email, the 2 valid phone numbers (99 removed globally), and phone/WhatsApp action verification
     const footer = page.getByTestId("site-footer");
     await expect(footer).toContainText("التسويق ملوش كتالوج");
     await expect(footer).toContainText("helal.media0@gmail.com");
     await expect(footer).toContainText("+201055515576");
-    await expect(footer).toContainText("+201158260899");
+    await expect(footer).not.toContainText("+201158260899");
     await expect(footer).toContainText("+201080645590");
 
     // Number 1 (+201055515576): Phone + WhatsApp
@@ -135,17 +129,11 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
       "https://wa.me/201055515576"
     );
 
-    // Number 2 (+201158260899): Phone + WhatsApp
-    await expect(page.getByTestId("footer-phone-+201158260899")).toHaveAttribute(
-      "href",
-      "tel:+201158260899"
-    );
-    await expect(page.getByTestId("footer-whatsapp-+201158260899")).toHaveAttribute(
-      "href",
-      "https://wa.me/201158260899"
-    );
+    // Number ending in 99 removed globally
+    await expect(page.getByTestId("footer-phone-+201158260899")).toHaveCount(0);
+    await expect(page.getByTestId("footer-whatsapp-+201158260899")).toHaveCount(0);
 
-    // Number 3 (+201080645590): Phone ONLY (WhatsApp NOT enabled)
+    // Number 2 (+201080645590): Phone ONLY (WhatsApp NOT enabled)
     await expect(page.getByTestId("footer-phone-+201080645590")).toHaveAttribute(
       "href",
       "tel:+201080645590"
@@ -341,13 +329,9 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
       await expect(item).toContainText(expectedOrder[i]);
     }
 
-    await expect(page.getByTestId("closing-cta-headline")).toHaveText(
-      "Let’s build it together."
-    );
-    await expect(page.getByTestId("closing-cta-button")).toHaveAttribute(
-      "href",
-      "/en/contact"
-    );
+    // Requirement 6: Repeated CTA section ("Ready to be the brand everyone remembers?") is removed everywhere
+    await expect(page.getByTestId("closing-cta-headline")).toHaveCount(0);
+    await expect(page.getByTestId("get-in-touch-section")).toBeVisible();
   });
 
   test("4. Work Hub, Designs Collection (5 Clients, 24 Images + Lightbox), Videos Collection (5 Industries, 21 Videos), Websites Collection — Zero Google Drive Dependency", async ({
@@ -385,7 +369,7 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
       "Overview"
     );
 
-    // Item 12: Verify all 5 Interactive Design Showcase Boxes (34 showcase cards)
+    // Item 12 & Requirements 11, 12, 13: Verify all 5 Interactive Design Showcase Boxes (34 showcase cards), Omar Abdelrahim IP attribution, 4:5 uncropped images, and removal of old static client blocks
     for (let b = 1; b <= 5; b++) {
       await expect(page.getByTestId(`design-showcase-box-${b}`)).toBeVisible();
     }
@@ -394,6 +378,9 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
     );
     await expect(page.getByTestId("showcase-box-1-heading")).toHaveText(
       "From social media designs to full brand identities, explore the work of our team."
+    );
+    await expect(page.getByTestId("omar-ip-attribution")).toHaveText(
+      "All Creative Works Featured Are the Intellectual Property of Omar Abdelrahim."
     );
     await expect(page.getByTestId("showcase-box-2-heading")).toHaveText(
       "Beauty, perfume, dental, and health: see how our team brings each brand to life."
@@ -411,28 +398,15 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
     await expect(showcaseCards).toHaveCount(34);
     await page.getByTestId("showcase-next-1").click();
 
-    // Verify all 5 named design clients and 24 design cards
-    const designCards = page.locator('[data-testid^="design-asset-card-"]');
-    await expect(designCards).toHaveCount(24);
+    // Requirement 12: Old duplicate static client sections (Dr. Mohamed Ismail Dental Clinics, etc.) removed
     await expect(
-      page.getByTestId("client-name-dr-mohamed-ismail-dental-clinics")
-    ).toHaveText("Dr. Mohamed Ismail Dental Clinics");
-    await expect(
-      page.getByTestId("client-credit-ogien-dental-clinic")
-    ).toContainText("Omar Abdelrahim");
+      page.getByTestId("design-client-section-dr-mohamed-ismail-dental-clinics")
+    ).toHaveCount(0);
 
-    // Ensure no missing-media placeholders or "Verified Client Asset Unavailable" text appear anywhere
-    await expect(page.locator('[data-testid^="missing-media-"]')).toHaveCount(0);
-    await expect(page.locator("body")).not.toContainText(
-      "Verified Client Asset Unavailable"
-    );
-
-    // Deterministically load & verify all 58 design images (34 interactive showcase + 24 client case studies) with naturalWidth > 0
+    // Deterministically load & verify all 34 interactive showcase design images with naturalWidth > 0
     const imgAudit = await page.evaluate(async () => {
       const imgs = Array.from(
-        document.querySelectorAll(
-          '[data-testid^="showcase-card-"] img, [data-testid^="design-asset-card-"] img'
-        )
+        document.querySelectorAll('[data-testid^="showcase-card-"] img')
       ) as HTMLImageElement[];
       await Promise.all(
         imgs.map((img) => {
@@ -443,7 +417,6 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
           return new Promise<void>((resolve) => {
             img.addEventListener("load", () => resolve(), { once: true });
             img.addEventListener("error", () => resolve(), { once: true });
-            // Re-trigger load if needed
             const src = img.getAttribute("src");
             if (src) img.src = src;
           });
@@ -456,7 +429,7 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
         naturalHeight: img.naturalHeight,
       }));
     });
-    expect(imgAudit.length).toBe(58);
+    expect(imgAudit.length).toBe(34);
     for (const item of imgAudit) {
       expect(item.src).toMatch(/^\/portfolio\/designs\/.+\.webp$/);
       expect(
@@ -466,25 +439,15 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
       expect(item.naturalHeight).toBeGreaterThan(0);
     }
 
-    // Scroll back to top for full Designs Hero + Client #1 screenshot
+    // Scroll back to top for full Designs Hero + Box #1 screenshot
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.screenshot({
       path: `${ARTIFACT_DIR}/designs-en-desktop.png`,
       fullPage: false,
     });
 
-    // Scroll to Ogien Dental Clinic section and capture screenshot of the 5 real client designs
-    const ogienSection = page.getByTestId(
-      "design-client-section-ogien-dental-clinic"
-    );
-    await ogienSection.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(300);
-    await ogienSection.screenshot({
-      path: `${ARTIFACT_DIR}/ogien-dental-clinic-desktop.png`,
-    });
-
-    // Test Lightbox open & close
-    await designCards.first().click();
+    // Test Lightbox open & close on active card of Box 1
+    await page.getByTestId("showcase-card-design-showcase-1-2").click();
     await expect(page.getByTestId("media-lightbox")).toBeVisible();
     await page.getByTestId("lightbox-close-button").click();
     await expect(page.getByTestId("media-lightbox")).toBeHidden();
@@ -715,7 +678,11 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
       "Helal Media on Facebook"
     );
 
-    // Verify Contact Page phone & WhatsApp actions
+    // Verify Contact Page dedicated cards (Email, Phone Numbers, Social Media) & phone/WhatsApp actions
+    await expect(page.getByTestId("contact-card-email")).toBeVisible();
+    await expect(page.getByTestId("contact-card-phones")).toBeVisible();
+    await expect(page.getByTestId("contact-card-socials")).toBeVisible();
+
     // Number 1 (+201055515576): Phone + WhatsApp
     await expect(page.getByTestId("contact-phone-+201055515576")).toHaveAttribute(
       "href",
@@ -726,17 +693,11 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
       "https://wa.me/201055515576"
     );
 
-    // Number 2 (+201158260899): Phone + WhatsApp
-    await expect(page.getByTestId("contact-phone-+201158260899")).toHaveAttribute(
-      "href",
-      "tel:+201158260899"
-    );
-    await expect(page.getByTestId("contact-whatsapp-+201158260899")).toHaveAttribute(
-      "href",
-      "https://wa.me/201158260899"
-    );
+    // Number ending in 99 (+201158260899): Removed globally
+    await expect(page.getByTestId("contact-phone-+201158260899")).toHaveCount(0);
+    await expect(page.getByTestId("contact-whatsapp-+201158260899")).toHaveCount(0);
 
-    // Number 3 (+201080645590): Phone ONLY (WhatsApp NOT enabled)
+    // Number 2 (+201080645590): Phone ONLY (WhatsApp NOT enabled)
     await expect(page.getByTestId("contact-phone-+201080645590")).toHaveAttribute(
       "href",
       "tel:+201080645590"

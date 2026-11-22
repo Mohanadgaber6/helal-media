@@ -6,17 +6,6 @@ import { Locale } from "@/data/types";
 import { getCopy } from "@/data/content";
 import { FloatingBackground } from "./FloatingBackground";
 
-const MARQUEE_ITEMS = [
-  "BRANDING & IDENTITY",
-  "التسويق ملوش كتالوج",
-  "VIDEO PRODUCTION",
-  "SOCIAL MEDIA MANAGEMENT",
-  "AI CREATIVE CONTENT",
-  "MEDIA BUYING & ROI",
-  "WEB DESIGN & DEV",
-  "CONTENT STRATEGY",
-];
-
 export function Hero({ lang }: { lang: Locale }) {
   const copy = getCopy(lang);
   const prefersReducedMotion = useReducedMotion();
@@ -26,7 +15,7 @@ export function Hero({ lang }: { lang: Locale }) {
   return (
     <section
       data-testid="hero-section"
-      className="relative overflow-hidden border-b border-white/[0.08] bg-obsidian pt-20 pb-16 sm:pt-28 sm:pb-20 lg:pt-36 lg:pb-24"
+      className="relative overflow-hidden border-b border-white/[0.08] bg-obsidian pt-20 pb-24 sm:pt-28 sm:pb-32 lg:pt-36 lg:pb-44"
     >
       {/* Subtle multicolor brand ambient studio glow */}
       <div
@@ -104,7 +93,7 @@ export function Hero({ lang }: { lang: Locale }) {
             {copy.hero.headlineSuffix && <span>{copy.hero.headlineSuffix}</span>}
           </motion.h1>
 
-          {/* 3. Signature Brand Slogan in Website Brand Gradient & Geometric Arabic Font */}
+          {/* 3. Signature Brand Slogan in Elgharib Tajarib Taweel Black Font */}
           <motion.p
             dir="rtl"
             data-testid="hero-slogan-ar"
@@ -123,36 +112,10 @@ export function Hero({ lang }: { lang: Locale }) {
                 ease: "easeInOut",
               },
             }}
-            className="mt-6 sm:mt-8 inline-block font-arabic text-xl sm:text-2xl md:text-3xl font-extrabold tracking-wide text-brand-gradient"
+            className="mt-7 sm:mt-9 inline-block font-slogan text-2xl sm:text-3xl md:text-4xl font-black tracking-wide leading-relaxed text-brand-gradient"
           >
             التسويق ملوش كتالوج
           </motion.p>
-        </div>
-      </div>
-
-      {/* 4. Continuous Kinetic Brand Marquee Ribbon */}
-      <div
-        dir="ltr"
-        aria-hidden="true"
-        className="relative z-10 mt-14 sm:mt-20 border-y border-white/[0.08] bg-white/[0.02] py-3.5 overflow-hidden backdrop-blur-sm"
-      >
-        <div className="flex w-max animate-[marqueeScroll_28s_linear_infinite] items-center gap-8 sm:gap-12">
-          {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((item, idx) => (
-            <div key={idx} className="flex items-center gap-8 sm:gap-12">
-              <span
-                className={`text-xs sm:text-sm font-extrabold tracking-[0.2em] uppercase ${
-                  item === "التسويق ملوش كتالوج"
-                    ? "font-arabic text-base sm:text-lg tracking-normal text-brand-gradient"
-                    : idx % 2 === 0
-                    ? "font-display text-alabaster/80"
-                    : "font-display text-brand-gradient"
-                }`}
-              >
-                {item}
-              </span>
-              <span className="text-brandPink text-xs">✦</span>
-            </div>
-          ))}
         </div>
       </div>
     </section>

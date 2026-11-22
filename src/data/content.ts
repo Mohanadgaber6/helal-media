@@ -38,13 +38,6 @@ export const BUSINESS_CONFIG = {
       whatsappHref: "https://wa.me/201055515576",
     },
     {
-      raw: "+201158260899",
-      display: "+201158260899",
-      telHref: "tel:+201158260899",
-      hasWhatsApp: true,
-      whatsappHref: "https://wa.me/201158260899",
-    },
-    {
       raw: "+201080645590",
       display: "+201080645590",
       telHref: "tel:+201080645590",
@@ -504,10 +497,20 @@ export const DESIGN_SHOWCASE_BOXES: DesignShowcaseBox[] = [
   {
     id: "showcase-box-1-team",
     slug: "by-our-team",
-    eyebrow: "BY OUR TEAM",
-    title: "BY OUR TEAM",
-    subtitle:
-      "From social media designs to full brand identities, explore the work of our team.",
+    eyebrow: {
+      en: "BY OUR TEAM",
+      ar: "من إبداع فريقنا",
+    },
+    title: {
+      en: "BY OUR TEAM",
+      ar: "من إبداع فريقنا",
+    },
+    subtitle: {
+      en: "From social media designs to full brand identities, explore the work of our team.",
+      ar: "من تصميمات السوشيال ميديا إلى الهويات التجارية المتكاملة، استكشف أعمال فريقنا الإبداعية.",
+    },
+    ipAttribution:
+      "All Creative Works Featured Are the Intellectual Property of Omar Abdelrahim.",
     variant: "arc-3d",
     assetIds: [
       "design-showcase-1-1",
@@ -523,9 +526,14 @@ export const DESIGN_SHOWCASE_BOXES: DesignShowcaseBox[] = [
   {
     id: "showcase-box-2-beauty-health",
     slug: "beauty-perfume-dental-health",
-    eyebrow: "02 / HEALTH & BEAUTY",
-    title:
-      "Beauty, perfume, dental, and health: see how our team brings each brand to life.",
+    eyebrow: {
+      en: "02 / HEALTH & BEAUTY",
+      ar: "02 / الصحة والجمال",
+    },
+    title: {
+      en: "Beauty, perfume, dental, and health: see how our team brings each brand to life.",
+      ar: "التجميل والعطور وطب الأسنان والرعاية الصحية: شاهد كيف يمنح فريقنا الحياة لكل علامة تجارية.",
+    },
     variant: "expand-strip",
     assetIds: [
       "design-showcase-2-1",
@@ -541,9 +549,14 @@ export const DESIGN_SHOWCASE_BOXES: DesignShowcaseBox[] = [
   {
     id: "showcase-box-3-food-cafe",
     slug: "restaurants-and-cafes",
-    eyebrow: "03 / RESTAURANTS & CAFES",
-    title:
-      "From restaurants to cafes, explore the designs our team made to make every dish stand out.",
+    eyebrow: {
+      en: "03 / RESTAURANTS & CAFES",
+      ar: "03 / المطاعم والكافيهات",
+    },
+    title: {
+      en: "From restaurants to cafes, explore the designs our team made to make every dish stand out.",
+      ar: "من المطاعم إلى الكافيهات، استكشف التصميمات التي أبدعها فريقنا ليبرز كل طبق بأبهى صورة.",
+    },
     variant: "fan-stack",
     assetIds: [
       "design-showcase-3-1",
@@ -558,9 +571,14 @@ export const DESIGN_SHOWCASE_BOXES: DesignShowcaseBox[] = [
   {
     id: "showcase-box-4-fitness",
     slug: "fitness-and-athletics",
-    eyebrow: "04 / FITNESS",
-    title:
-      "Motivation starts with the first look. See how our team designs for fitness.",
+    eyebrow: {
+      en: "04 / FITNESS",
+      ar: "04 / اللياقة البدنية والرياضة",
+    },
+    title: {
+      en: "Motivation starts with the first look. See how our team designs for fitness.",
+      ar: "الحماس يبدأ من النظرة الأولى؛ شاهد كيف يصمم فريقنا لقطاع اللياقة البدنية والرياضة.",
+    },
     variant: "focus-carousel",
     assetIds: [
       "design-showcase-4-1",
@@ -574,8 +592,14 @@ export const DESIGN_SHOWCASE_BOXES: DesignShowcaseBox[] = [
   {
     id: "showcase-box-5-academies",
     slug: "academies-and-education",
-    eyebrow: "05 / ACADEMIES",
-    title: "Designs that inspire learning and earn trust for every academy.",
+    eyebrow: {
+      en: "05 / ACADEMIES",
+      ar: "05 / الأكاديميات والتعليم",
+    },
+    title: {
+      en: "Designs that inspire learning and earn trust for every academy.",
+      ar: "تصميمات تلهم التعلّم وتبني الثقة لكل أكاديمية ومؤسسة تعليمية.",
+    },
     variant: "film-strip",
     assetIds: [
       "design-showcase-5-1",
@@ -912,7 +936,7 @@ export const SITE_COPY = {
     workHub: {
       heading: "Work by Our Team",
       secondaryLabel: "Our Team",
-      categoryBadge: "Graphic Design",
+      categoryBadge: "",
       supportingCopy:
         "Explore the work our team has delivered across different industries.",
       backToWork: "Back to Work",
@@ -1118,11 +1142,11 @@ export const SITE_COPY = {
       ctaButton: "ابدأ مشروعك",
     },
     workHub: {
-      heading: "Work by Our Team",
+      heading: "أعمال فريقنا",
       secondaryLabel: "فريقنا",
-      categoryBadge: "التصميم الجرافيكي",
+      categoryBadge: "",
       supportingCopy:
-        "Explore the work our team has delivered across different industries.",
+        "استكشف الأعمال الإبداعية التي قدمها فريقنا عبر مختلف القطاعات والمجالات.",
       backToWork: "العودة إلى أعمالنا",
     },
     designsPage: {

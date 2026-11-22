@@ -39,6 +39,12 @@ const config: Config = {
           "sans-serif",
         ],
         arabic: ["'Cairo'", "'Readex Pro'", "system-ui", "sans-serif"],
+        slogan: [
+          "'Elgharib Tajarib Taweel Black'",
+          "'Cairo'",
+          "system-ui",
+          "sans-serif",
+        ],
       },
       letterSpacing: {
         editorial: "-0.035em",

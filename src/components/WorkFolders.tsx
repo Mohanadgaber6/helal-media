@@ -75,20 +75,12 @@ export function WorkFolders({
             >
               {copy.workPreview.secondaryLabel}
             </span>
-            {mode === "hub" && (
-              <span
-                data-testid="work-category-eyebrow"
-                className="rounded-full border border-white/15 bg-white/[0.04] px-4 py-1 text-xs font-medium uppercase tracking-[0.16em] text-pewter"
-              >
-                {copy.workHub.categoryBadge}
-              </span>
-            )}
           </div>
 
           <h1
             data-testid={mode === "hub" ? "work-hub-heading" : "work-preview-heading"}
             className={`font-bold text-alabaster mb-4 ${
-              lang === "ar" && mode === "home"
+              lang === "ar"
                 ? "font-arabic text-3xl sm:text-5xl lg:text-6xl leading-[1.2]"
                 : "font-display text-3xl sm:text-5xl lg:text-6xl leading-[1.08] tracking-tight"
             }`}

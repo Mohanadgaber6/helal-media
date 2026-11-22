@@ -116,18 +116,18 @@ export function AboutSection({ lang }: { lang: Locale }) {
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-pewter mb-4">
                 {lang === "ar" ? "تواجدنا الإقليمي" : "Serving Brands Across"}
               </p>
-              <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+              <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-3 sm:gap-4 max-w-md sm:max-w-none">
                 {REGIONAL_COUNTRIES.map((country, idx) => (
                   <div
                     key={country.code}
                     data-testid={`about-country-${country.code}`}
                     style={{ animationDelay: `${idx * 0.45}s` }}
-                    className="group inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2 text-xs sm:text-sm font-semibold text-alabaster shadow-[0_8px_24px_rgba(0,0,0,0.35)] animate-[floatY_4.2s_ease-in-out_infinite] transition-all duration-300 hover:border-brandBlue/60 hover:bg-white/[0.08] hover:scale-105"
+                    className="group inline-flex w-full sm:w-auto items-center justify-start gap-2.5 rounded-full border border-white/15 bg-white/[0.04] px-4 py-2.5 text-xs sm:text-sm font-semibold text-alabaster shadow-[0_8px_24px_rgba(0,0,0,0.35)] animate-[floatY_4.2s_ease-in-out_infinite] transition-all duration-300 hover:border-brandBlue/60 hover:bg-white/[0.08] hover:scale-105"
                   >
                     <span className="inline-flex h-5 w-7 overflow-hidden rounded-[4px] border border-white/15 shadow-sm shrink-0 transition-transform duration-300 group-hover:scale-110">
                       {country.flagSvg}
                     </span>
-                    <span>{country.label[lang]}</span>
+                    <span className="truncate">{country.label[lang]}</span>
                   </div>
                 ))}
               </div>

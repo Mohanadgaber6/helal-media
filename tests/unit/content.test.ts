@@ -19,29 +19,24 @@ import {
 import { MEDIA_MANIFEST } from "@/data/media";
 
 describe("Helal Media Production — Canonical Data & Bilingual Integrity", () => {
-  it("contains exact business email, all three phone numbers with correct WhatsApp configuration, and official social media links", () => {
+  it("contains exact business email, the two valid phone numbers (with 99 removed globally), correct WhatsApp configuration, and official social media links", () => {
     expect(BUSINESS_CONFIG.email).toBe("helal.media0@gmail.com");
     const rawPhones = BUSINESS_CONFIG.phones.map((p) => p.raw);
     expect(rawPhones).toEqual([
       "+201055515576",
-      "+201158260899",
       "+201080645590",
     ]);
+    expect(rawPhones.some((p) => p.endsWith("99"))).toBe(false);
 
     // Number 1: +201055515576 (Phone + WhatsApp)
     expect(BUSINESS_CONFIG.phones[0].telHref).toBe("tel:+201055515576");
     expect(BUSINESS_CONFIG.phones[0].hasWhatsApp).toBe(true);
     expect(BUSINESS_CONFIG.phones[0].whatsappHref).toBe("https://wa.me/201055515576");
 
-    // Number 2: +201158260899 (Phone + WhatsApp)
-    expect(BUSINESS_CONFIG.phones[1].telHref).toBe("tel:+201158260899");
-    expect(BUSINESS_CONFIG.phones[1].hasWhatsApp).toBe(true);
-    expect(BUSINESS_CONFIG.phones[1].whatsappHref).toBe("https://wa.me/201158260899");
-
-    // Number 3: +201080645590 (Phone ONLY, WhatsApp NOT enabled)
-    expect(BUSINESS_CONFIG.phones[2].telHref).toBe("tel:+201080645590");
-    expect(BUSINESS_CONFIG.phones[2].hasWhatsApp).toBe(false);
-    expect(BUSINESS_CONFIG.phones[2].whatsappHref).toBeUndefined();
+    // Number 2: +201080645590 (Phone ONLY, WhatsApp NOT enabled)
+    expect(BUSINESS_CONFIG.phones[1].telHref).toBe("tel:+201080645590");
+    expect(BUSINESS_CONFIG.phones[1].hasWhatsApp).toBe(false);
+    expect(BUSINESS_CONFIG.phones[1].whatsappHref).toBeUndefined();
 
     expect(BUSINESS_CONFIG.socials.instagram).toBe(
       "https://www.instagram.com/helal.media.production?vrfl=MW5ucWQzeHVtdjV2OQ=="
@@ -359,9 +354,23 @@ describe("Helal Media Production — Canonical Data & Bilingual Integrity", () =
     expect(SITE_COPY.en.footer.tagline).toBe("التسويق ملوش كتالوج");
     expect(SITE_COPY.ar.footer.tagline).toBe("التسويق ملوش كتالوج");
     expect(SITE_COPY.en.workHub.heading).toBe("Work by Our Team");
+    expect(SITE_COPY.ar.workHub.heading).toBe("أعمال فريقنا");
     expect(SITE_COPY.en.workHub.supportingCopy).toBe(
       "Explore the work our team has delivered across different industries."
     );
+    expect(SITE_COPY.ar.workHub.supportingCopy).toBe(
+      "استكشف الأعمال الإبداعية التي قدمها فريقنا عبر مختلف القطاعات والمجالات."
+    );
+    expect(DESIGN_SHOWCASE_BOXES[0].ipAttribution).toBe(
+      "All Creative Works Featured Are the Intellectual Property of Omar Abdelrahim."
+    );
+    const fontFileAbs = path.join(
+      publicDir,
+      "fonts",
+      "Elgharib-Tajarib-Taweel-Black.woff2"
+    );
+    expect(fs.existsSync(fontFileAbs)).toBe(true);
+    expect(fs.statSync(fontFileAbs).size).toBeGreaterThan(10000);
     for (const asset of [
       ...MEDIA_MANIFEST.designs,
       ...MEDIA_MANIFEST.videos,

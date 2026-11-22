@@ -75,9 +75,10 @@ export interface DesignClientCaseStudy {
 export interface DesignShowcaseBox {
   id: string;
   slug: string;
-  eyebrow?: string;
-  title: string;
-  subtitle?: string;
+  eyebrow?: Record<Locale, string>;
+  title: Record<Locale, string>;
+  subtitle?: Record<Locale, string>;
+  ipAttribution?: string;
   variant: "arc-3d" | "expand-strip" | "fan-stack" | "focus-carousel" | "film-strip";
   assetIds: string[];
 }

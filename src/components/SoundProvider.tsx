@@ -20,7 +20,7 @@ interface SoundContextValue {
 }
 
 const SoundContext = createContext<SoundContextValue>({
-  isSoundEnabled: false,
+  isSoundEnabled: true,
   isVideoPlaying: false,
   toggleSound: () => {},
   setVideoPlaying: () => {},
@@ -32,8 +32,8 @@ export function useSound() {
 }
 
 export function SoundProvider({ children }: { children: React.ReactNode }) {
-  // OFF by default per Task 6 requirements
-  const [isSoundEnabled, setIsSoundEnabled] = useState(false);
+  // Always ON by default per user request ("خلي صوت الزراير موجود دايما")
+  const [isSoundEnabled, setIsSoundEnabled] = useState(true);
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const audioCtxRef = useRef<AudioContext | null>(null);
 

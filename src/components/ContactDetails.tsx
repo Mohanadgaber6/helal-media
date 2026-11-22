@@ -4,12 +4,12 @@ import { BUSINESS_CONFIG, getCopy } from "@/data/content";
 
 export function ContactDetails({ lang }: { lang: Locale }) {
   const copy = getCopy(lang);
-  const { email, phones, socials, whatsappUrl } = BUSINESS_CONFIG;
+  const { email, phones, socials } = BUSINESS_CONFIG;
 
   return (
     <div
       data-testid="contact-details"
-      className="flex flex-col justify-between space-y-12"
+      className="flex flex-col justify-between space-y-10"
     >
       {/* Large Editorial Hero Statement */}
       <div className="space-y-6">
@@ -20,18 +20,12 @@ export function ContactDetails({ lang }: { lang: Locale }) {
           <span
             dir="rtl"
             data-testid="contact-slogan-ar"
-            className="inline-block font-arabic text-base sm:text-lg font-extrabold text-brand-gradient"
+            className="inline-block font-slogan text-lg sm:text-xl font-black tracking-wide text-brand-gradient"
           >
             التسويق ملوش كتالوج
           </span>
         </div>
 
-        {/*
-          Section 9 Contact Hero:
-          "Marketing has no catalog. We’ll write your brand’s"
-          Highlight the word "catalog" / "كتالوج" in the official brand gradient.
-          Preserved verbatim without silently inventing an unapproved ending.
-        */}
         <h1
           data-testid="contact-hero-headline"
           className={`font-bold text-alabaster ${
@@ -62,33 +56,49 @@ export function ContactDetails({ lang }: { lang: Locale }) {
         </p>
       </div>
 
-      {/* Contact Methods Card */}
-      <div className="space-y-8 rounded-3xl border border-white/10 bg-slateStudio p-7 sm:p-10">
-        {/* Email */}
-        <div className="space-y-2">
-          <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-brand-gradient">
-            {copy.contactPage.infoLabels.email}
-          </h2>
+      {/* Three Clearly Separated Dedicated Contact Cards: Email, Phone Numbers, Social Media */}
+      <div className="grid grid-cols-1 gap-5">
+        {/* 1. Dedicated Email Card */}
+        <div
+          data-testid="contact-card-email"
+          className="rounded-2xl border border-white/12 bg-slateStudio p-6 sm:p-7 shadow-[0_14px_36px_rgba(0,0,0,0.45)] transition-colors hover:border-brandBlue/45"
+        >
+          <div className="flex items-center gap-3 mb-3">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-brandBlue/35 bg-brandBlue/10 text-brandBlue">
+              <EmailIcon />
+            </span>
+            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-brand-gradient">
+              {copy.contactPage.infoLabels.email}
+            </h2>
+          </div>
           <a
             href={`mailto:${email}`}
             dir="ltr"
             data-testid="contact-email-link"
-            className="inline-block font-sans text-lg sm:text-2xl font-bold tracking-tight text-alabaster transition hover:text-brandBlue focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue rounded [unicode-bidi:isolate]"
+            className="inline-block font-sans text-lg sm:text-2xl font-bold tracking-tight text-alabaster transition hover:text-brandBlue focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue rounded [unicode-bidi:isolate] break-all"
           >
             {email}
           </a>
         </div>
 
-        {/* Three Official Phone Numbers */}
-        <div className="space-y-4 border-t border-white/10 pt-6">
-          <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-brand-gradient">
-            {copy.contactPage.infoLabels.phone}
-          </h2>
+        {/* 2. Dedicated Phone Numbers Card */}
+        <div
+          data-testid="contact-card-phones"
+          className="rounded-2xl border border-white/12 bg-slateStudio p-6 sm:p-7 shadow-[0_14px_36px_rgba(0,0,0,0.45)] transition-colors hover:border-brandPurple/45"
+        >
+          <div className="flex items-center gap-3 mb-4">
+            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-brandPurple/35 bg-brandPurple/10 text-brandBlue">
+              <PhoneIcon />
+            </span>
+            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-brand-gradient">
+              {copy.contactPage.infoLabels.phone}
+            </h2>
+          </div>
           <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-4">
             {phones.map((phone) => (
               <div
                 key={phone.raw}
-                className="flex items-center gap-2 rounded-xl border border-white/12 bg-carbon px-4 py-2.5 shadow-sm transition hover:border-brandBlue/50"
+                className="flex items-center justify-between sm:justify-start gap-2.5 rounded-xl border border-white/12 bg-carbon px-4 py-3 shadow-sm transition hover:border-brandBlue/50"
               >
                 {/* Clickable Phone Number */}
                 <a
@@ -96,15 +106,15 @@ export function ContactDetails({ lang }: { lang: Locale }) {
                   dir="ltr"
                   data-testid={`contact-phone-${phone.raw}`}
                   aria-label={`${lang === "ar" ? "اتصال هاتفي" : "Call"} ${phone.display}`}
-                  className="group inline-flex items-center gap-2 text-sm sm:text-base font-medium text-alabaster transition hover:text-brandBlue focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue [unicode-bidi:isolate]"
+                  className="group inline-flex items-center gap-2 text-sm sm:text-base font-bold text-alabaster transition hover:text-brandBlue focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue [unicode-bidi:isolate]"
                 >
                   <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/5 text-brandBlue transition group-hover:border-brandBlue group-hover:bg-brandBlue/15">
                     <PhoneIcon />
                   </span>
-                  <span>{phone.display}</span>
+                  <span className="font-mono">{phone.display}</span>
                 </a>
 
-                {/* Clickable WhatsApp Icon (only for WhatsApp-enabled numbers) */}
+                {/* Clickable WhatsApp Icon (ONLY for the verified WhatsApp number +201055515576) */}
                 {phone.hasWhatsApp && phone.whatsappHref && (
                   <a
                     href={phone.whatsappHref}
@@ -123,39 +133,70 @@ export function ContactDetails({ lang }: { lang: Locale }) {
           </div>
         </div>
 
-        {/* Official Social Media Icons */}
-        <div className="border-t border-white/10 pt-6">
-          <div>
-            <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-pewter mb-3">
-              {copy.contactPage.infoLabels.followUs}
-            </h2>
-            <div className="flex items-center gap-3">
-              <a
-                href={socials.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={socials.instagramLabel}
-                data-testid="contact-social-instagram"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-alabaster transition-all duration-200 hover:border-brandPink hover:bg-brand-gradient-subtle hover:text-brandPink hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brandPink"
-              >
-                <InstagramIcon />
-              </a>
+        {/* 3. Dedicated Social Media Card */}
+        <div
+          data-testid="contact-card-socials"
+          className="rounded-2xl border border-white/12 bg-slateStudio p-6 sm:p-7 shadow-[0_14px_36px_rgba(0,0,0,0.45)] transition-colors hover:border-brandPink/45"
+        >
+          <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-brand-gradient mb-4">
+            {copy.contactPage.infoLabels.followUs}
+          </h2>
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+            <a
+              href={socials.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={socials.instagramLabel}
+              data-testid="contact-social-instagram"
+              className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-carbon px-5 py-2.5 text-xs sm:text-sm font-semibold text-alabaster transition-all duration-200 hover:border-brandPink hover:bg-brand-gradient-subtle hover:text-brandPink hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brandPink"
+            >
+              <InstagramIcon />
+              <span>{lang === "ar" ? "إنستجرام" : "Instagram"}</span>
+            </a>
 
-              <a
-                href={socials.facebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={socials.facebookLabel}
-                data-testid="contact-social-facebook"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/5 text-alabaster transition-all duration-200 hover:border-brandBlue hover:bg-brand-gradient-subtle hover:text-brandBlue hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
-              >
-                <FacebookIcon />
-              </a>
-            </div>
+            <a
+              href={socials.facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={socials.facebookLabel}
+              data-testid="contact-social-facebook"
+              className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-carbon px-5 py-2.5 text-xs sm:text-sm font-semibold text-alabaster transition-all duration-200 hover:border-brandBlue hover:bg-brand-gradient-subtle hover:text-brandBlue hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
+            >
+              <FacebookIcon />
+              <span>{lang === "ar" ? "فيسبوك" : "Facebook"}</span>
+            </a>
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+function EmailIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      className="h-4 w-4"
+      aria-hidden="true"
+    >
+      <rect
+        x="2"
+        y="4"
+        width="20"
+        height="16"
+        rx="3"
+        stroke="currentColor"
+        strokeWidth="1.8"
+      />
+      <path
+        d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }
 

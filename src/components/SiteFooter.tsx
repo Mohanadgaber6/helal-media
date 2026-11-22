@@ -43,7 +43,7 @@ export function SiteFooter({ lang }: { lang: Locale }) {
             <p
               dir="rtl"
               data-testid="footer-tagline"
-              className="max-w-sm text-lg sm:text-xl font-extrabold font-arabic tracking-wide leading-relaxed text-brand-gradient"
+              className="max-w-sm text-xl sm:text-2xl font-black font-slogan tracking-wide leading-relaxed text-brand-gradient"
             >
               {copy.footer.tagline}
             </p>

@@ -102,7 +102,7 @@ export function IntroOverlay({ lang }: { lang: Locale }) {
         <p
           dir="rtl"
           data-testid="intro-slogan-ar"
-          className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-brand-gradient font-arabic tracking-wide animate-[fadeInUp_0.55s_0.2s_ease-out_both]"
+          className="text-2xl sm:text-3xl md:text-4xl font-black text-brand-gradient font-slogan tracking-wide leading-relaxed animate-[fadeInUp_0.55s_0.2s_ease-out_both]"
         >
           التسويق ملوش كتالوج
         </p>

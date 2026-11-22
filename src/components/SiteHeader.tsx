@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { Locale } from "@/data/types";
 import { getCopy } from "@/data/content";
 import { LanguageSwitcher } from "./LanguageSwitcher";
-import { SoundToggleButton } from "./SoundProvider";
 
 export function SiteHeader({ lang }: { lang: Locale }) {
   const copy = getCopy(lang);
@@ -110,11 +109,8 @@ export function SiteHeader({ lang }: { lang: Locale }) {
           ))}
         </nav>
 
-        {/* Right Side Controls: Sound Toggle + Contact Us CTA + Language Switcher + Mobile Menu Toggle */}
+        {/* Right Side Controls: Contact Us CTA + Language Switcher + Mobile Menu Toggle */}
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
-          {/* Interactive UI Sound Toggle (OFF by default) */}
-          <SoundToggleButton lang={lang} className="h-7 w-7 sm:h-8 sm:w-8" />
-
           {/* Contact Us Action Button beside Language Switcher */}
           <Link
             href={`/${lang}/contact`}

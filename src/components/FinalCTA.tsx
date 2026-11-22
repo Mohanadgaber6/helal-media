@@ -1,35 +1,28 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { Locale } from "@/data/types";
-import { BUSINESS_CONFIG, getCopy } from "@/data/content";
+import { BUSINESS_CONFIG } from "@/data/content";
 import { FloatingBackground } from "./FloatingBackground";
 
 export function FinalCTA({
   lang,
-  headline,
-  secondaryLine,
-  buttonLabel,
 }: {
   lang: Locale;
   headline?: string;
   secondaryLine?: string;
   buttonLabel?: string;
 }) {
-  const copy = getCopy(lang);
   const prefersReducedMotion = useReducedMotion();
   const easeOutExpo: [number, number, number, number] = [0.22, 1, 0.36, 1];
-
-  const title = headline || copy.closingCta.headline;
-  const subline = secondaryLine || copy.closingCta.secondaryLine;
-  const ctaText = buttonLabel || copy.closingCta.button;
+  const isAr = lang === "ar";
 
   return (
     <section
+      dir={isAr ? "rtl" : "ltr"}
       data-testid="closing-cta-section"
-      className="relative overflow-hidden bg-gradient-to-b from-carbon to-obsidian py-24 sm:py-32 lg:py-36"
+      className="relative overflow-hidden bg-gradient-to-b from-carbon to-obsidian py-20 sm:py-28 lg:py-32"
     >
       <div
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(129,69,202,0.16)_0%,rgba(20,172,243,0.08)_38%,transparent_68%)]"
@@ -38,79 +31,40 @@ export function FinalCTA({
 
       <FloatingBackground variant="section" />
 
-      {/* Centered Question + Contact Us Button Immediately Below */}
-      <motion.div
-        initial={prefersReducedMotion ? false : { opacity: 0, y: 26 }}
-        whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: 0.65, ease: easeOutExpo }}
-        className="relative z-10 mx-auto max-w-4xl px-4 text-center sm:px-6 lg:px-8 pb-20 sm:pb-28 border-b border-white/[0.08]"
-      >
-        <h2
-          data-testid="closing-cta-headline"
-          className={`font-bold text-alabaster mb-5 ${
-            lang === "ar"
-              ? "font-arabic text-3xl sm:text-5xl lg:text-6xl leading-[1.22]"
-              : "font-display text-3xl sm:text-5xl lg:text-6xl leading-[1.08] tracking-tight"
-          }`}
-        >
-          {title}
-        </h2>
-
-        <p
-          data-testid="closing-cta-subline"
-          className="text-lg sm:text-2xl text-pewter mb-10"
-        >
-          {subline}
-        </p>
-
-        <Link
-          href={`/${lang}/contact`}
-          data-testid="closing-cta-button"
-          className="group inline-flex items-center justify-center gap-3 rounded-full bg-brand-gradient px-9 py-4.5 text-base sm:text-lg font-bold text-alabaster shadow-brandGlow transition-all duration-300 hover:brightness-110 hover:-translate-y-0.5 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue focus-visible:ring-offset-2 focus-visible:ring-offset-obsidian"
-        >
-          <span>{ctaText}</span>
-          <span
-            aria-hidden="true"
-            className={`inline-block transition-transform duration-300 ${
-              lang === "ar"
-                ? "group-hover:-translate-x-1"
-                : "group-hover:translate-x-1"
-            }`}
-          >
-            {lang === "ar" ? "←" : "→"}
-          </span>
-        </Link>
-      </motion.div>
-
-      {/* Bottom-of-Site "Get in Touch" Section (Modeled on naeladvertising.ae) */}
+      {/* Bottom-of-Site "Get in Touch" / "تواصل معنا" Section */}
       <motion.div
         data-testid="get-in-touch-section"
         initial={prefersReducedMotion ? false : { opacity: 0, y: 28 }}
         whileInView={prefersReducedMotion ? undefined : { opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.65, delay: 0.08, ease: easeOutExpo }}
-        className="relative z-10 mx-auto max-w-6xl px-4 pt-20 sm:px-6 sm:pt-24 lg:px-8"
+        transition={{ duration: 0.65, ease: easeOutExpo }}
+        className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8"
       >
         <div className="text-center mb-12 sm:mb-14">
           <h2
-            dir="ltr"
             data-testid="get-in-touch-heading"
-            className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-alabaster"
+            className={`text-3xl sm:text-5xl font-extrabold tracking-tight text-alabaster ${
+              isAr ? "font-arabic" : "font-display"
+            }`}
           >
-            Get in <span className="text-brand-gradient">Touch</span>
+            {isAr ? (
+              <>
+                تواصل <span className="text-brand-gradient">معنا</span>
+              </>
+            ) : (
+              <>
+                Get in <span className="text-brand-gradient">Touch</span>
+              </>
+            )}
           </h2>
         </div>
 
         {/* 3 Cards Grid: Card 1 (Intro Copy), Card 2 (WhatsApp Only), Card 3 (Email) */}
-        <div
-          dir="ltr"
-          className="grid grid-cols-1 gap-5 md:grid-cols-3 lg:gap-6 items-stretch"
-        >
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3 lg:gap-6 items-stretch">
           {/* Card 1: Intro Narrative */}
           <div
             data-testid="git-card-intro"
-            className="relative flex flex-col justify-between overflow-hidden rounded-[22px] border border-brandPurple/30 bg-[#0D0918]/90 p-7 sm:p-8 shadow-[0_16px_40px_rgba(0,0,0,0.55)]"
+            className="relative flex flex-col justify-between overflow-hidden rounded-[22px] border border-brandPurple/30 bg-[#0D0918]/90 p-7 sm:p-8 shadow-[0_16px_40px_rgba(0,0,0,0.55)] text-start"
           >
             <div
               aria-hidden="true"
@@ -130,9 +84,10 @@ export function FinalCTA({
                 <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
               </svg>
             </span>
-            <p className="text-sm sm:text-base leading-relaxed text-alabaster/90 font-medium">
-              Tell us about your brand and we’ll build a plan around it. Reach
-              out directly and our team will get back to you within 24 hours
+            <p className="text-sm sm:text-base leading-relaxed text-alabaster/90 font-semibold">
+              {isAr
+                ? "احكيلنا عن علامتك التجارية وهنبني خطة متكاملة مصممة خصيصًا ليها. تواصل معنا مباشرة وفريقنا هيرد عليك خلال 24 ساعة."
+                : "Tell us about your brand and we’ll build a plan around it. Reach out directly and our team will get back to you within 24 hours"}
             </p>
           </div>
 
@@ -142,7 +97,7 @@ export function FinalCTA({
             target="_blank"
             rel="noopener noreferrer"
             data-testid="git-card-whatsapp"
-            className="group relative flex flex-col justify-between overflow-hidden rounded-[22px] border border-brandPurple/30 bg-[#0D0918]/90 p-7 sm:p-8 shadow-[0_16px_40px_rgba(0,0,0,0.55)] transition-all duration-300 hover:-translate-y-1 hover:border-[#25D366]/60 hover:shadow-[0_22px_50px_rgba(37,211,102,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]"
+            className="group relative flex flex-col justify-between overflow-hidden rounded-[22px] border border-brandPurple/30 bg-[#0D0918]/90 p-7 sm:p-8 shadow-[0_16px_40px_rgba(0,0,0,0.55)] transition-all duration-300 hover:-translate-y-1 hover:border-[#25D366]/60 hover:shadow-[0_22px_50px_rgba(37,211,102,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366] text-start"
           >
             <div className="flex items-center justify-between mb-6">
               <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[#25D366]/40 bg-[#25D366]/15 text-[#25D366] transition-transform duration-300 group-hover:scale-110">
@@ -162,10 +117,13 @@ export function FinalCTA({
 
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-pewter mb-2">
-                WHATSAPP
+                {isAr ? "واتساب" : "WHATSAPP"}
               </p>
-              <p className="font-mono text-base sm:text-lg font-bold text-alabaster group-hover:text-[#25D366] transition-colors">
-                WHATSAPP : +201055515576
+              <p
+                dir="ltr"
+                className="font-mono text-base sm:text-lg font-bold text-alabaster group-hover:text-[#25D366] transition-colors [unicode-bidi:isolate] inline-block"
+              >
+                {isAr ? "+201055515576" : "WHATSAPP : +201055515576"}
               </p>
             </div>
           </a>
@@ -174,7 +132,7 @@ export function FinalCTA({
           <a
             href={`mailto:${BUSINESS_CONFIG.email}`}
             data-testid="git-card-email"
-            className="group relative flex flex-col justify-between overflow-hidden rounded-[22px] border border-brandPurple/30 bg-[#0D0918]/90 p-7 sm:p-8 shadow-[0_16px_40px_rgba(0,0,0,0.55)] transition-all duration-300 hover:-translate-y-1 hover:border-brandBlue/60 hover:shadow-[0_22px_50px_rgba(20,172,243,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
+            className="group relative flex flex-col justify-between overflow-hidden rounded-[22px] border border-brandPurple/30 bg-[#0D0918]/90 p-7 sm:p-8 shadow-[0_16px_40px_rgba(0,0,0,0.55)] transition-all duration-300 hover:-translate-y-1 hover:border-brandBlue/60 hover:shadow-[0_22px_50px_rgba(20,172,243,0.18)] focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue text-start"
           >
             <div className="flex items-center justify-between mb-6">
               <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-brandBlue/40 bg-brandBlue/15 text-brandBlue transition-transform duration-300 group-hover:scale-110">
@@ -199,9 +157,12 @@ export function FinalCTA({
 
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-pewter mb-2">
-                EMAIL
+                {isAr ? "البريد الإلكتروني" : "EMAIL"}
               </p>
-              <p className="font-mono text-base sm:text-lg font-bold text-alabaster group-hover:text-brandBlue transition-colors break-all">
+              <p
+                dir="ltr"
+                className="font-mono text-base sm:text-lg font-bold text-alabaster group-hover:text-brandBlue transition-colors break-all [unicode-bidi:isolate] inline-block"
+              >
                 {BUSINESS_CONFIG.email}
               </p>
             </div>
@@ -210,12 +171,11 @@ export function FinalCTA({
 
         {/* Follow Us Row (Facebook & Instagram) */}
         <div
-          dir="ltr"
           data-testid="git-follow-us"
           className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-[20px] border border-white/10 bg-white/[0.03] px-6 py-5 sm:px-8"
         >
           <span className="text-xs sm:text-sm font-bold uppercase tracking-[0.22em] text-alabaster">
-            Follow Us
+            {isAr ? "تابعنا على" : "Follow Us"}
           </span>
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <a
@@ -240,7 +200,7 @@ export function FinalCTA({
                   strokeLinejoin="round"
                 />
               </svg>
-              <span>Facebook</span>
+              <span>{isAr ? "فيسبوك" : "Facebook"}</span>
             </a>
 
             <a
@@ -275,7 +235,7 @@ export function FinalCTA({
                 />
                 <circle cx="17.5" cy="6.5" r="1" fill="currentColor" />
               </svg>
-              <span>Instagram</span>
+              <span>{isAr ? "إنستجرام" : "Instagram"}</span>
             </a>
           </div>
         </div>
