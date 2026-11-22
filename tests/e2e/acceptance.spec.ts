@@ -455,6 +455,25 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
     // Navigate to Videos
     await page.goto("/en/work/videos");
     await expect(page.getByTestId("collection-headline")).toHaveText("Videos");
+
+    // Verify Featured HELAL Media Intro Video Section appears BEFORE Health Care & all other collections
+    await expect(page.getByTestId("helal-intro-video-section")).toBeVisible();
+    await expect(page.getByTestId("helal-intro-video-heading")).toHaveText(
+      "HELAL Media"
+    );
+    await expect(page.getByTestId("helal-intro-video-description")).toContainText(
+      "At Helal Media, we don’t just edit videos."
+    );
+    await expect(page.getByTestId("helal-intro-video-description")).toContainText(
+      "Every brand has its own way, and we find yours."
+    );
+    await expect(page.getByTestId("helal-intro-video-description")).toContainText(
+      "We turn it into a story that grabs attention from the first second."
+    );
+    await expect(
+      page.getByTestId("video-asset-card-video-helal-intro-1")
+    ).toBeVisible();
+
     const videoCards = page.locator('[data-testid^="video-asset-card-"]');
     await expect(videoCards).toHaveCount(23);
     await expect(
@@ -471,7 +490,7 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
     ).toHaveText("Health Care");
     await expect(
       page.getByTestId("video-industry-count-health-care")
-    ).toHaveText("9 Films");
+    ).toHaveText("8 Films");
     await expect(
       page.getByTestId("video-industry-heading-ai-characters")
     ).toHaveText("AI Content Production");
@@ -523,7 +542,7 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
       fullPage: false,
     });
 
-    const newDrMohamedCard = page.getByTestId("video-asset-card-video-health-care-9");
+    const newDrMohamedCard = page.getByTestId("video-asset-card-video-health-care-8");
     await newDrMohamedCard.scrollIntoViewIfNeeded();
     await page.waitForTimeout(450);
     await newDrMohamedCard.screenshot({

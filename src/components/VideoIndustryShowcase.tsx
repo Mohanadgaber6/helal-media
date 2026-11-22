@@ -3,8 +3,12 @@
 import React, { useRef, useState, useCallback, useEffect } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Locale, MediaAssetRecord } from "@/data/types";
-import { getCopy, VIDEO_INDUSTRY_GROUPS } from "@/data/content";
-import { getMediaAssetsByIds } from "@/data/media";
+import {
+  getCopy,
+  HELAL_INTRO_VIDEO,
+  VIDEO_INDUSTRY_GROUPS,
+} from "@/data/content";
+import { getMediaAssetById, getMediaAssetsByIds } from "@/data/media";
 import { CollectionHero } from "./CollectionHero";
 import { FinalCTA } from "./FinalCTA";
 
@@ -13,6 +17,7 @@ export function VideoIndustryShowcase({ lang }: { lang: Locale }) {
   const prefersReducedMotion = useReducedMotion();
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
   const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
+  const introAsset = getMediaAssetById(HELAL_INTRO_VIDEO.id);
 
   const registerVideoRef = useCallback(
     (id: string, el: HTMLVideoElement | null) => {
@@ -66,8 +71,84 @@ export function VideoIndustryShowcase({ lang }: { lang: Locale }) {
         inThisCollection={copy.videosPage.inThisCollection}
       />
 
-      {/* Five Industry Cinematic Sections */}
+      {/* Five Industry Cinematic Sections + Featured HELAL Media Intro Section Before Client Collections */}
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 space-y-28 sm:space-y-36">
+        {/* Featured HELAL Media Introductory Video Section (Before Health Care & All Client Collections) */}
+        {introAsset && (
+          <motion.section
+            id="helal-media-intro"
+            data-testid="helal-intro-video-section"
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 28 }}
+            whileInView={
+              prefersReducedMotion ? undefined : { opacity: 1, y: 0 }
+            }
+            viewport={{ once: true, amount: 0.08 }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="relative scroll-mt-24 border-b border-white/10 pb-24 sm:pb-32"
+          >
+            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12 items-center">
+              {/* Left Side (Desktop LTR / Right Side RTL): Brand Heading & Introductory Description */}
+              <div className="lg:col-span-5 space-y-5">
+                <div className="inline-flex items-center gap-2.5">
+                  <span className="font-mono text-xs font-bold uppercase tracking-widest text-brand-gradient">
+                    {lang === "ar" ? "فيديو تعريفي" : "Featured Reel"}
+                  </span>
+                  <span className="h-1 w-8 rounded-full bg-brand-gradient" />
+                </div>
+
+                <h2
+                  dir="ltr"
+                  data-testid="helal-intro-video-heading"
+                  className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-alabaster leading-[1.08] [unicode-bidi:isolate] text-start"
+                >
+                  {HELAL_INTRO_VIDEO.heading[lang]}
+                </h2>
+
+                <div
+                  data-testid="helal-intro-video-description"
+                  className={`space-y-3 text-base sm:text-lg lg:text-xl leading-relaxed text-pewter ${
+                    lang === "ar" ? "font-arabic" : "font-sans"
+                  }`}
+                >
+                  {HELAL_INTRO_VIDEO.paragraphs[lang].map((line, lineIdx) => (
+                    <p
+                      key={lineIdx}
+                      className={
+                        lineIdx === 2
+                          ? "font-semibold text-alabaster"
+                          : undefined
+                      }
+                    >
+                      {line}
+                    </p>
+                  ))}
+                </div>
+              </div>
+
+              {/* Right Side (Desktop LTR / Left Side RTL): Featured Introductory Video Card */}
+              <div className="lg:col-span-7 flex justify-center lg:justify-start">
+                <div className="w-full max-w-[380px] sm:max-w-[400px]">
+                  <PlayableVideoCard
+                    asset={introAsset}
+                    industryTitle={HELAL_INTRO_VIDEO.heading[lang]}
+                    groupIdx={0}
+                    index={0}
+                    lang={lang}
+                    isActive={activeVideoId === introAsset.id}
+                    registerRef={registerVideoRef}
+                    onPlay={() => handleVideoPlay(introAsset.id)}
+                    onPause={() => {
+                      if (activeVideoId === introAsset.id) {
+                        setActiveVideoId(null);
+                      }
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+          </motion.section>
+        )}
+
         {VIDEO_INDUSTRY_GROUPS.map((group, groupIdx) => {
           const assets = getMediaAssetsByIds(group.assetIds);
 

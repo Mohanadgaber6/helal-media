@@ -7,6 +7,7 @@ import {
   CONTACT_DROPDOWN_SERVICES,
   DESIGN_CLIENTS,
   DESIGN_SHOWCASE_BOXES,
+  HELAL_INTRO_VIDEO,
   HOME_FEATURED_SERVICES,
   SERVICES_PAGE_ORDER,
   SITE_COPY,
@@ -135,7 +136,20 @@ describe("Helal Media Production — Canonical Data & Bilingual Integrity", () =
     }
   });
 
-  it("maps 5 Video Industry Groups with 23 total verified video assets (9 in Health Care in exact client-supplied order including HQ #7) and poster thumbnails, with AI Content Production category", () => {
+  it("maps 5 Video Industry Groups (8 in Health Care with #8 removed & new HQ #7, updated Sports #1 & #4) plus the HELAL Media Introductory Video = 23 total verified video assets and poster thumbnails", () => {
+    expect(HELAL_INTRO_VIDEO.id).toBe("video-helal-intro-1");
+    expect(HELAL_INTRO_VIDEO.heading.en).toBe("HELAL Media");
+    expect(HELAL_INTRO_VIDEO.paragraphs.en).toEqual([
+      "At Helal Media, we don’t just edit videos.",
+      "Every brand has its own way, and we find yours.",
+      "We turn it into a story that grabs attention from the first second.",
+    ]);
+    expect(HELAL_INTRO_VIDEO.paragraphs.ar).toEqual([
+      "في هلال ميديا، إحنا مش مجرد بنمنتج فيديوهات.",
+      "كل براند ليه طابعه الخاص، وإحنا بنعرف إزاي نبرزه.",
+      "بنحوّل هويته لقصة تشد الانتباه من أول ثانية.",
+    ]);
+
     expect(VIDEO_INDUSTRY_GROUPS).toHaveLength(5);
     expect(VIDEO_INDUSTRY_GROUPS.map((g) => g.title.en)).toEqual([
       "Health Care",
@@ -151,9 +165,9 @@ describe("Helal Media Production — Canonical Data & Bilingual Integrity", () =
       "ديكور المنزل",
       "إنتاج المحتوى بالذكاء الاصطناعي",
     ]);
-    expect(VIDEO_INDUSTRY_GROUPS[0].assetIds).toHaveLength(9);
+    expect(VIDEO_INDUSTRY_GROUPS[0].assetIds).toHaveLength(8);
     expect(VIDEO_INDUSTRY_GROUPS[0].assetIds).toContain("video-health-care-8");
-    expect(VIDEO_INDUSTRY_GROUPS[0].assetIds).toContain("video-health-care-9");
+    expect(VIDEO_INDUSTRY_GROUPS[0].assetIds).not.toContain("video-health-care-9");
 
     const healthCareDriveIds = MEDIA_MANIFEST.videos
       .filter((v) => v.groupSlug === "health-care")
@@ -165,16 +179,25 @@ describe("Helal Media Production — Canonical Data & Bilingual Integrity", () =
       "1Bdv-mjIagc7zJ-IRs3aiaB8T2kOWPTlO",
       "1SWJ4ot--7suRr-OpfwEtTs2fwSyydmzj",
       "1Pd6N5ABBFnFUxuH6__vgAwdmSLR7ez12",
-      "1w51Nk77tqLiE0ibWA7yFHSw3lEx9c2N2",
-      "1jT0T55CMY6PRtdRqF4EU7S0lbNR0yfwb",
+      "1aFO9NyUiNXCa6VrtaBzneZgJeGkTPmLz",
       "1nva8k10_tOk9l6Vz-mKLhXN1Z-QkAXqP",
     ]);
 
-    const totalVideoAssets = VIDEO_INDUSTRY_GROUPS.reduce(
+    const sportsDriveIds = MEDIA_MANIFEST.videos
+      .filter((v) => v.groupSlug === "sports")
+      .map((v) => v.driveFileId);
+    expect(sportsDriveIds).toEqual([
+      "1UE1obVsqBk0KDDa95GIk1PXdN2qSlFvf",
+      "1xV9ULljcVt4DuXSPG2pOGHX1Lwxzzj0h",
+      "1Txl2S8N99bhvYqYhnU-f8b_PzW3K9963",
+      "1U0IFFZRss9_GcPynHtRpMFRKEd1NV0x-",
+    ]);
+
+    const totalIndustryVideoAssets = VIDEO_INDUSTRY_GROUPS.reduce(
       (acc, g) => acc + g.assetIds.length,
       0
     );
-    expect(totalVideoAssets).toBe(23);
+    expect(totalIndustryVideoAssets).toBe(22);
     expect(MEDIA_MANIFEST.videos).toHaveLength(23);
     expect(MEDIA_MANIFEST.summary.videosVerified).toBe(23);
     expect(MEDIA_MANIFEST.summary.videosBlocked).toBe(0);

@@ -616,8 +616,28 @@ export const TOTAL_SHOWCASE_DESIGN_COUNT = DESIGN_SHOWCASE_BOXES.reduce(
   0
 );
 
+export const HELAL_INTRO_VIDEO = {
+  id: "video-helal-intro-1",
+  heading: {
+    en: "HELAL Media",
+    ar: "HELAL Media",
+  },
+  paragraphs: {
+    en: [
+      "At Helal Media, we don’t just edit videos.",
+      "Every brand has its own way, and we find yours.",
+      "We turn it into a story that grabs attention from the first second.",
+    ],
+    ar: [
+      "في هلال ميديا، إحنا مش مجرد بنمنتج فيديوهات.",
+      "كل براند ليه طابعه الخاص، وإحنا بنعرف إزاي نبرزه.",
+      "بنحوّل هويته لقصة تشد الانتباه من أول ثانية.",
+    ],
+  },
+} as const;
+
 /**
- * Section 7: Videos Case-Study Collection (5 Industry Groups, 23 Videos)
+ * Section 7: Videos Case-Study Collection (5 Industry Groups, 22 Client Videos + 1 HELAL Media Intro Video)
  */
 export const VIDEO_INDUSTRY_GROUPS: VideoIndustryGroup[] = [
   {
@@ -640,7 +660,6 @@ export const VIDEO_INDUSTRY_GROUPS: VideoIndustryGroup[] = [
       "video-health-care-6",
       "video-health-care-7",
       "video-health-care-8",
-      "video-health-care-9",
     ],
   },
   {
