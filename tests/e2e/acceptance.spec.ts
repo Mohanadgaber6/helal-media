@@ -119,15 +119,12 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
     await expect(footer).not.toContainText("+201158260899");
     await expect(footer).toContainText("+201080645590");
 
-    // Number 1 (+201055515576): Phone + WhatsApp
+    // Number 1 (+201055515576): Phone ONLY in footer (green WhatsApp icon removed per Modification 08)
     await expect(page.getByTestId("footer-phone-+201055515576")).toHaveAttribute(
       "href",
       "tel:+201055515576"
     );
-    await expect(page.getByTestId("footer-whatsapp-+201055515576")).toHaveAttribute(
-      "href",
-      "https://wa.me/201055515576"
-    );
+    await expect(page.getByTestId("footer-whatsapp-+201055515576")).toHaveCount(0);
 
     // Number ending in 99 removed globally
     await expect(page.getByTestId("footer-phone-+201158260899")).toHaveCount(0);
@@ -193,6 +190,20 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
     await expect(page.getByTestId("about-country-sa")).toContainText("Saudi Arabia");
     await expect(page.getByTestId("about-country-ae")).toContainText("UAE");
     await expect(page.getByTestId("about-country-kw")).toContainText("Kuwait");
+
+    // Modification 04: Our Latest Work at Helal Media section between About Us and Services
+    const latestWorkSection = page.getByTestId("latest-work-section");
+    await expect(latestWorkSection).toBeVisible();
+    await expect(page.getByTestId("latest-work-heading")).toHaveText(
+      "Our Latest Work at Helal Media"
+    );
+    await expect(page.getByTestId("latest-work-card-design-latest-1")).toHaveAttribute(
+      "href",
+      "/en/work/designs?design=design-latest-1#showcase-box-1"
+    );
+    await expect(
+      page.getByTestId("latest-work-card-design-coverflow-1")
+    ).toHaveCount(0);
 
     // 3.3 Services Preview: Left = Branding, Center = Social Media Management (larger focal point), Right = Content Strategy
     const leftCard = page.getByTestId("service-preview-card-left");
@@ -369,8 +380,8 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
       "Overview"
     );
 
-    // Item 12 & Requirements 11, 12, 13: Verify all 5 Interactive Design Showcase Boxes (34 showcase cards), Omar Abdelrahim IP attribution, 4:5 uncropped images, and removal of old static client blocks
-    for (let b = 1; b <= 5; b++) {
+    // Modifications 05, 06, 07, 09: Verify all 8 Interactive Design Showcase Boxes (52 square 1:1 showcase cards), bright Omar Abdelrahim IP attribution
+    for (let b = 1; b <= 8; b++) {
       await expect(page.getByTestId(`design-showcase-box-${b}`)).toBeVisible();
     }
     await expect(page.getByTestId("showcase-box-1-eyebrow")).toHaveText(
@@ -394,8 +405,17 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
     await expect(page.getByTestId("showcase-box-5-heading")).toHaveText(
       "Designs that inspire learning and earn trust for every academy."
     );
+    await expect(page.getByTestId("showcase-box-6-heading")).toHaveText(
+      "Bold apparel campaigns crafted to turn style into statement."
+    );
+    await expect(page.getByTestId("showcase-box-7-heading")).toHaveText(
+      "High-impact automotive visuals engineered for speed and presence."
+    );
+    await expect(page.getByTestId("showcase-box-8-heading")).toHaveText(
+      "Refined real estate creatives built to elevate trust and lifestyle."
+    );
     const showcaseCards = page.locator('[data-testid^="showcase-card-"]');
-    await expect(showcaseCards).toHaveCount(34);
+    await expect(showcaseCards).toHaveCount(53);
     await page.getByTestId("showcase-next-1").click();
 
     // Requirement 12: Old duplicate static client sections (Dr. Mohamed Ismail Dental Clinics, etc.) removed
@@ -403,7 +423,7 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
       page.getByTestId("design-client-section-dr-mohamed-ismail-dental-clinics")
     ).toHaveCount(0);
 
-    // Deterministically load & verify all 34 interactive showcase design images with naturalWidth > 0
+    // Deterministically load & verify all 53 interactive showcase design images with naturalWidth > 0
     const imgAudit = await page.evaluate(async () => {
       const imgs = Array.from(
         document.querySelectorAll('[data-testid^="showcase-card-"] img')
@@ -429,7 +449,7 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
         naturalHeight: img.naturalHeight,
       }));
     });
-    expect(imgAudit.length).toBe(34);
+    expect(imgAudit.length).toBe(53);
     for (const item of imgAudit) {
       expect(item.src).toMatch(/^\/portfolio\/designs\/.+\.webp$/);
       expect(
@@ -447,7 +467,7 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
     });
 
     // Test Lightbox open & close on active card of Box 1
-    await page.getByTestId("showcase-card-design-showcase-1-2").click();
+    await page.getByTestId("showcase-card-design-coverflow-1").click();
     await expect(page.getByTestId("media-lightbox")).toBeVisible();
     await page.getByTestId("lightbox-close-button").click();
     await expect(page.getByTestId("media-lightbox")).toBeHidden();
@@ -475,27 +495,58 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
     ).toBeVisible();
 
     const videoCards = page.locator('[data-testid^="video-asset-card-"]');
-    await expect(videoCards).toHaveCount(23);
+    await expect(videoCards).toHaveCount(28);
     await expect(
       page.locator('[data-testid^="unavailable-video-"]')
     ).toHaveCount(0);
     await expect(
       page.locator('[data-testid^="video-asset-card-"] video')
-    ).toHaveCount(23);
+    ).toHaveCount(28);
     await expect(
       page.locator('[data-testid="video-thumbnail-cover"]')
-    ).toHaveCount(23);
+    ).toHaveCount(28);
     await expect(
       page.getByTestId("video-industry-heading-health-care")
     ).toHaveText("Health Care");
     await expect(
       page.getByTestId("video-industry-count-health-care")
     ).toHaveText("8 Films");
+    // Modification 13: Verify two Ogien/Ougen videos (6 & 7) are grouped side-by-side at the start of Health Care
+    const hcGridIds = await page
+      .locator('[data-testid="video-industry-section-health-care"] [data-testid^="video-asset-card-"]')
+      .evaluateAll((els) => els.map((e) => e.getAttribute("data-testid")));
+    expect(hcGridIds.slice(0, 2)).toEqual([
+      "video-asset-card-video-health-care-6",
+      "video-asset-card-video-health-care-7",
+    ]);
+
     await expect(
       page.getByTestId("video-industry-heading-ai-characters")
     ).toHaveText("AI Content Production");
+    await expect(
+      page.getByTestId("video-industry-count-ai-characters")
+    ).toHaveText("3 Films");
+    await expect(
+      page.getByTestId("video-asset-card-video-ai-characters-3")
+    ).toBeVisible();
 
-    // Verify all 23 video elements use local /portfolio/videos/ paths and local /media/posters/ thumbnails, and verify HTTP 200 on every single one
+    // Modification 15: Verify FloatingSectionNav expands, collapses on Escape, and never overlaps FloatingWhatsApp
+    const navToggle = page.getByTestId("floating-section-nav-toggle");
+    await expect(navToggle).toBeVisible();
+    await navToggle.click();
+    await expect(page.getByTestId("floating-section-nav-panel")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("floating-section-nav-panel")).toBeHidden();
+
+    await expect(
+      page.getByTestId("video-industry-heading-motion-graphics")
+    ).toHaveText("Motion Graphics");
+    await expect(
+      page.getByTestId("video-industry-count-motion-graphics")
+    ).toHaveText("4 Films");
+    await expect(page.getByTestId("video-filter-motion-graphics")).toBeVisible();
+
+    // Verify all 28 video elements use local /portfolio/videos/ paths and local /media/posters/ thumbnails, and verify HTTP 200 on every single one
     const videoDomAudit = await page.evaluate(() => {
       const vids = Array.from(
         document.querySelectorAll('[data-testid^="video-asset-card-"] video')
@@ -505,7 +556,7 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
         poster: v.getAttribute("poster") || "",
       }));
     });
-    expect(videoDomAudit.length).toBe(23);
+    expect(videoDomAudit.length).toBe(28);
     for (const v of videoDomAudit) {
       expect(v.src).toMatch(/^\/portfolio\/videos\/.+\.mp4$/);
       expect(v.poster).toMatch(/^\/media\/posters\/.+\.webp$/);
@@ -697,20 +748,24 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
       "Helal Media on Facebook"
     );
 
-    // Verify Contact Page dedicated cards (Email, Phone Numbers, Social Media) & phone/WhatsApp actions
+    // Modification 14: Contact Form appears BEFORE Contact Information Cards in both DOM & visual order
+    const formBox = await page.getByTestId("inquiry-form-container").boundingBox();
+    const detailsBox = await page.getByTestId("contact-details").boundingBox();
+    expect(formBox).not.toBeNull();
+    expect(detailsBox).not.toBeNull();
+    expect(formBox!.x).toBeLessThan(detailsBox!.x);
+
+    // Verify Contact Page dedicated cards (Email, Phone Numbers, Social Media) & phone actions (WhatsApp icon removed per Modification 14.1)
     await expect(page.getByTestId("contact-card-email")).toBeVisible();
     await expect(page.getByTestId("contact-card-phones")).toBeVisible();
     await expect(page.getByTestId("contact-card-socials")).toBeVisible();
 
-    // Number 1 (+201055515576): Phone + WhatsApp
+    // Number 1 (+201055515576): Phone ONLY in Contact card (inline green WhatsApp icon removed)
     await expect(page.getByTestId("contact-phone-+201055515576")).toHaveAttribute(
       "href",
       "tel:+201055515576"
     );
-    await expect(page.getByTestId("contact-whatsapp-+201055515576")).toHaveAttribute(
-      "href",
-      "https://wa.me/201055515576"
-    );
+    await expect(page.getByTestId("contact-whatsapp-+201055515576")).toHaveCount(0);
 
     // Number ending in 99 (+201158260899): Removed globally
     await expect(page.getByTestId("contact-phone-+201158260899")).toHaveCount(0);

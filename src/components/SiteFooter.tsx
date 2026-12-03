@@ -43,7 +43,7 @@ export function SiteFooter({ lang }: { lang: Locale }) {
             <p
               dir="rtl"
               data-testid="footer-tagline"
-              className="max-w-sm text-xl sm:text-2xl font-black font-slogan tracking-wide leading-relaxed text-brand-gradient"
+              className="slogan-arabic-safe max-w-sm text-xl sm:text-2xl font-black text-brand-gradient"
             >
               {copy.footer.tagline}
             </p>
@@ -83,7 +83,7 @@ export function SiteFooter({ lang }: { lang: Locale }) {
                 {email}
               </a>
 
-              <div className="flex flex-col space-y-2 pt-1">
+              <div className="flex flex-col space-y-2.5 pt-1">
                 {phones.map((phone) => (
                   <div
                     key={phone.raw}
@@ -95,7 +95,7 @@ export function SiteFooter({ lang }: { lang: Locale }) {
                       dir="ltr"
                       data-testid={`footer-phone-${phone.raw}`}
                       aria-label={`${lang === "ar" ? "اتصال هاتفي" : "Call"} ${phone.display}`}
-                      className="group inline-flex items-center gap-1.5 transition-colors hover:text-brandBlue focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue rounded [unicode-bidi:isolate]"
+                      className="group inline-flex items-center gap-2 transition-colors hover:text-brandBlue focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue rounded [unicode-bidi:isolate]"
                     >
                       <span className="flex h-6 w-6 items-center justify-center rounded-full border border-white/15 bg-white/5 text-brandBlue transition-all group-hover:border-brandBlue group-hover:bg-brandBlue/15">
                         <PhoneIcon />
@@ -104,21 +104,6 @@ export function SiteFooter({ lang }: { lang: Locale }) {
                         {phone.display}
                       </span>
                     </a>
-
-                    {/* Clickable WhatsApp Action (only when WhatsApp is enabled) */}
-                    {phone.hasWhatsApp && phone.whatsappHref && (
-                      <a
-                        href={phone.whatsappHref}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        dir="ltr"
-                        data-testid={`footer-whatsapp-${phone.raw}`}
-                        aria-label={`${lang === "ar" ? "مراسلة عبر واتساب" : "Chat on WhatsApp with"} ${phone.display}`}
-                        className="group inline-flex h-6 w-6 items-center justify-center rounded-full border border-white/15 bg-white/5 text-[#25D366] transition-all hover:scale-110 hover:border-[#25D366] hover:bg-[#25D366]/15 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#25D366]"
-                      >
-                        <WhatsAppIcon />
-                      </a>
-                    )}
                   </div>
                 ))}
               </div>
@@ -231,19 +216,6 @@ function PhoneIcon() {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-    </svg>
-  );
-}
-
-function WhatsAppIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      className="h-3.5 w-3.5"
-      aria-hidden="true"
-    >
-      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.62C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2ZM12.04 20.15C10.56 20.15 9.11 19.76 7.85 19.01L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 14.99 3.81 13.47 3.81 11.91C3.81 7.37 7.5 3.68 12.04 3.68C14.25 3.68 16.31 4.54 17.87 6.1C19.42 7.66 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15ZM16.56 14.33C16.31 14.21 15.09 13.61 14.86 13.52C14.64 13.44 14.47 13.4 14.31 13.65C14.14 13.9 13.66 14.47 13.51 14.64C13.37 14.8 13.22 14.82 12.97 14.7C12.72 14.58 11.92 14.32 10.97 13.47C10.23 12.81 9.73 11.99 9.59 11.75C9.44 11.5 9.57 11.37 9.7 11.24C9.81 11.13 9.94 10.95 10.07 10.81C10.19 10.66 10.23 10.56 10.31 10.39C10.39 10.23 10.35 10.08 10.29 9.96C10.23 9.84 9.74 8.64 9.54 8.14C9.34 7.65 9.14 7.72 8.99 7.71C8.85 7.7 8.69 7.7 8.52 7.7C8.36 7.7 8.09 7.76 7.87 8C7.64 8.25 7.01 8.84 7.01 10.04C7.01 11.24 7.89 12.4 8.01 12.56C8.13 12.72 9.73 15.2 12.19 16.26C12.78 16.51 13.23 16.66 13.59 16.78C14.18 16.97 14.72 16.94 15.15 16.88C15.63 16.81 16.62 16.28 16.82 15.7C17.03 15.12 17.03 14.63 16.97 14.53C16.91 14.43 16.81 14.45 16.56 14.33Z" />
     </svg>
   );
 }

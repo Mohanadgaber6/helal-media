@@ -31,10 +31,9 @@ const config: Config = {
       fontFamily: {
         sans: ["'Plus Jakarta Sans'", "'Readex Pro'", "'Cairo'", "system-ui", "sans-serif"],
         display: [
-          "'Syne'",
+          "'Plus Jakarta Sans'",
           "'Cairo'",
           "'Readex Pro'",
-          "'Plus Jakarta Sans'",
           "system-ui",
           "sans-serif",
         ],
@@ -47,8 +46,8 @@ const config: Config = {
         ],
       },
       letterSpacing: {
-        editorial: "-0.035em",
-        wideUpper: "0.16em",
+        editorial: "-0.02em",
+        wideUpper: "0.14em",
       },
       boxShadow: {
         focal:

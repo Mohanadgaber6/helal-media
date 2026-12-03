@@ -79,13 +79,19 @@ export interface DesignShowcaseBox {
   title: Record<Locale, string>;
   subtitle?: Record<Locale, string>;
   ipAttribution?: string;
-  variant: "arc-3d" | "expand-strip" | "fan-stack" | "focus-carousel" | "film-strip";
+  variant: "arc-3d" | "coverflow" | "fan-stack" | "focus-carousel" | "flip-cards";
   assetIds: string[];
 }
 
 export interface VideoIndustryGroup {
   id: string;
-  slug: "health-care" | "shipping" | "sports" | "home-decor" | "ai-characters";
+  slug:
+    | "health-care"
+    | "shipping"
+    | "sports"
+    | "home-decor"
+    | "ai-characters"
+    | "motion-graphics";
   title: Record<Locale, string>;
   editorialNote: Record<Locale, string>;
   assetIds: string[];

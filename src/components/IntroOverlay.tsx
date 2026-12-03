@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Locale } from "@/data/types";
 import { getCopy } from "@/data/content";
 import { HelalLogo } from "./HelalLogo";
@@ -9,8 +10,8 @@ const SESSION_KEY = "helal_intro_seen_v1";
 
 export function IntroOverlay({ lang }: { lang: Locale }) {
   const copy = getCopy(lang);
+  const prefersReducedMotion = useReducedMotion();
   const [visible, setVisible] = useState(false);
-  const [exiting, setExiting] = useState(false);
 
   const dismiss = useCallback(() => {
     try {
@@ -18,10 +19,7 @@ export function IntroOverlay({ lang }: { lang: Locale }) {
     } catch {
       // ignore storage errors in restricted environments
     }
-    setExiting(true);
-    window.setTimeout(() => {
-      setVisible(false);
-    }, 450);
+    setVisible(false);
   }, []);
 
   useEffect(() => {
@@ -37,14 +35,9 @@ export function IntroOverlay({ lang }: { lang: Locale }) {
       return;
     }
 
-    const prefersReducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
     setVisible(true);
 
-    const duration = prefersReducedMotion ? 500 : 2400;
+    const duration = prefersReducedMotion ? 500 : 2500;
     const timer = window.setTimeout(() => {
       dismiss();
     }, duration);
@@ -60,63 +53,105 @@ export function IntroOverlay({ lang }: { lang: Locale }) {
       window.clearTimeout(timer);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [dismiss]);
+  }, [dismiss, prefersReducedMotion]);
 
-  if (!visible) return null;
+  const easePremium: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
   return (
-    <div
-      role="region"
-      aria-label="Helal Media Production Intro"
-      data-testid="intro-overlay"
-      className={`fixed inset-0 z-[100] flex flex-col items-center justify-center bg-obsidian px-6 text-center transition-opacity duration-500 ${
-        exiting ? "opacity-0 pointer-events-none" : "opacity-100"
-      }`}
-    >
-      {/* Subtle brand-gradient ambient light reveal */}
-      <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(129,69,202,0.18)_0%,rgba(20,172,243,0.08)_35%,transparent_68%)]"
-        aria-hidden="true"
-      />
-
-      <div className="relative z-10 max-w-3xl mx-auto flex flex-col items-center">
-        {/* Official Helal Media Production Vector Logo + Brand Text */}
-        <div className="animate-[fadeInUp_0.55s_ease-out_forwards] flex flex-col items-center">
-          <HelalLogo size="xl" priority />
-          <p
-            dir="ltr"
-            data-testid="intro-brand-name"
-            className="mt-4 font-display text-lg sm:text-2xl font-bold tracking-[0.18em] uppercase text-alabaster"
-          >
-            Helal Media Production
-          </p>
-        </div>
-
-        {/* Multicolor Brand Gradient Divider Line */}
-        <span
-          className="my-5 h-[2px] w-24 bg-brand-gradient rounded-full animate-[scaleIn_0.5s_0.15s_ease-out_both]"
-          aria-hidden="true"
-        />
-
-        {/* Official Arabic Slogan Underneath Helal Media Production */}
-        <p
-          dir="rtl"
-          data-testid="intro-slogan-ar"
-          className="text-2xl sm:text-3xl md:text-4xl font-black text-brand-gradient font-slogan tracking-wide leading-relaxed animate-[fadeInUp_0.55s_0.2s_ease-out_both]"
+    <AnimatePresence>
+      {visible && (
+        <motion.div
+          role="region"
+          aria-label="Helal Media Production Intro"
+          data-testid="intro-overlay"
+          initial={{ opacity: 1 }}
+          exit={
+            prefersReducedMotion
+              ? { opacity: 0, transition: { duration: 0.2 } }
+              : {
+                  opacity: 0,
+                  scale: 1.02,
+                  filter: "blur(6px)",
+                  transition: { duration: 0.5, ease: easePremium },
+                }
+          }
+          className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-obsidian px-6 text-center"
         >
-          التسويق ملوش كتالوج
-        </p>
-      </div>
+          {/* Subtle brand-gradient ambient light reveal */}
+          <div
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(129,69,202,0.18)_0%,rgba(20,172,243,0.08)_35%,transparent_68%)]"
+            aria-hidden="true"
+          />
 
-      {/* Accessible Skip Control */}
-      <button
-        type="button"
-        onClick={dismiss}
-        data-testid="intro-skip-button"
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 rounded-full border border-white/20 bg-white/[0.04] px-5 py-2 text-xs font-semibold uppercase tracking-widest text-alabaster/85 transition hover:border-brandBlue hover:text-brandBlue focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
-      >
-        {copy.intro.skip}
-      </button>
-    </div>
+          <div className="relative z-10 max-w-4xl mx-auto flex flex-col items-center">
+            {/* Official Helal Media Production Vector Logo + Brand Text */}
+            <motion.div
+              initial={
+                prefersReducedMotion ? false : { opacity: 0, y: 18, scale: 0.96 }
+              }
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.65, ease: easePremium }}
+              className="flex flex-col items-center"
+            >
+              <HelalLogo size="xl" priority />
+              <p
+                dir="ltr"
+                data-testid="intro-brand-name"
+                className="mt-4 font-display text-lg sm:text-2xl font-bold tracking-[0.16em] uppercase text-alabaster"
+              >
+                Helal Media Production
+              </p>
+            </motion.div>
+
+            {/* Multicolor Brand Gradient Divider Line */}
+            <motion.span
+              initial={prefersReducedMotion ? false : { scaleX: 0, opacity: 0 }}
+              animate={{ scaleX: 1, opacity: 1 }}
+              transition={{ duration: 0.6, delay: 0.18, ease: easePremium }}
+              className="my-5 h-[2px] w-28 origin-center bg-brand-gradient rounded-full"
+              aria-hidden="true"
+            />
+
+            {/* Official Arabic Slogan — Unclipped, Connected, Smooth RTL Wipe Motion Reveal */}
+            <motion.div
+              initial={
+                prefersReducedMotion
+                  ? false
+                  : {
+                      opacity: 0,
+                      y: 10,
+                      clipPath: "inset(-14% 0% -14% 100%)",
+                    }
+              }
+              animate={{
+                opacity: 1,
+                y: 0,
+                clipPath: "inset(-14% 0% -14% 0%)",
+              }}
+              transition={{ duration: 0.9, delay: 0.22, ease: easePremium }}
+              className="w-full overflow-visible px-2"
+            >
+              <p
+                dir="rtl"
+                data-testid="intro-slogan-ar"
+                className="slogan-arabic-safe text-2xl sm:text-3xl md:text-4xl font-black text-brand-gradient"
+              >
+                التسويق ملوش كتالوج
+              </p>
+            </motion.div>
+          </div>
+
+          {/* Accessible Skip Control */}
+          <button
+            type="button"
+            onClick={dismiss}
+            data-testid="intro-skip-button"
+            className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 rounded-full border border-white/20 bg-white/[0.04] px-5 py-2 text-xs font-semibold uppercase tracking-widest text-alabaster/85 transition hover:border-brandBlue hover:text-brandBlue focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
+          >
+            {copy.intro.skip}
+          </button>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

@@ -106,7 +106,7 @@ describe("Helal Media Production — Canonical Data & Bilingual Integrity", () =
     ]);
   });
 
-  it("maps 5 named Design Clients (24 assets) + 5 Interactive Design Showcase Boxes (34 assets) = 58 total verified design assets", () => {
+  it("maps 5 named Design Clients (24 assets) + 8 Interactive Design Showcase Boxes (53 assets) + 1 Latest Work banner = 85 total verified design assets", () => {
     expect(DESIGN_CLIENTS).toHaveLength(5);
     expect(DESIGN_CLIENTS.map((c) => c.name)).toEqual([
       "Dr. Mohamed Ismail Dental Clinics",
@@ -120,13 +120,13 @@ describe("Helal Media Production — Canonical Data & Bilingual Integrity", () =
       0
     );
     expect(totalDesignAssets).toBe(24);
-    expect(DESIGN_SHOWCASE_BOXES).toHaveLength(5);
+    expect(DESIGN_SHOWCASE_BOXES).toHaveLength(8);
     expect(DESIGN_SHOWCASE_BOXES.map((b) => b.assetIds.length)).toEqual([
-      8, 8, 7, 6, 5,
+      12, 8, 7, 6, 5, 6, 5, 4,
     ]);
-    expect(TOTAL_SHOWCASE_DESIGN_COUNT).toBe(34);
-    expect(MEDIA_MANIFEST.designs).toHaveLength(58);
-    expect(MEDIA_MANIFEST.summary.designImagesVerified).toBe(58);
+    expect(TOTAL_SHOWCASE_DESIGN_COUNT).toBe(53);
+    expect(MEDIA_MANIFEST.designs).toHaveLength(85);
+    expect(MEDIA_MANIFEST.summary.designImagesVerified).toBe(85);
     expect(MEDIA_MANIFEST.summary.designImagesBlocked).toBe(0);
     for (const design of MEDIA_MANIFEST.designs) {
       expect(design.status).toBe("verified");
@@ -150,13 +150,14 @@ describe("Helal Media Production — Canonical Data & Bilingual Integrity", () =
       "بنحوّل هويته لقصة تشد الانتباه من أول ثانية.",
     ]);
 
-    expect(VIDEO_INDUSTRY_GROUPS).toHaveLength(5);
+    expect(VIDEO_INDUSTRY_GROUPS).toHaveLength(6);
     expect(VIDEO_INDUSTRY_GROUPS.map((g) => g.title.en)).toEqual([
       "Health Care",
       "Shipping",
       "Sports",
       "Home Decor",
       "AI Content Production",
+      "Motion Graphics",
     ]);
     expect(VIDEO_INDUSTRY_GROUPS.map((g) => g.title.ar)).toEqual([
       "الرعاية الصحية",
@@ -164,10 +165,23 @@ describe("Helal Media Production — Canonical Data & Bilingual Integrity", () =
       "الرياضة",
       "ديكور المنزل",
       "إنتاج المحتوى بالذكاء الاصطناعي",
+      "موشن جرافيك",
     ]);
-    expect(VIDEO_INDUSTRY_GROUPS[0].assetIds).toHaveLength(8);
-    expect(VIDEO_INDUSTRY_GROUPS[0].assetIds).toContain("video-health-care-8");
-    expect(VIDEO_INDUSTRY_GROUPS[0].assetIds).not.toContain("video-health-care-9");
+    expect(VIDEO_INDUSTRY_GROUPS[0].assetIds).toEqual([
+      "video-health-care-6",
+      "video-health-care-7",
+      "video-health-care-1",
+      "video-health-care-2",
+      "video-health-care-3",
+      "video-health-care-4",
+      "video-health-care-5",
+      "video-health-care-8",
+    ]);
+    expect(VIDEO_INDUSTRY_GROUPS[4].assetIds).toEqual([
+      "video-ai-characters-1",
+      "video-ai-characters-2",
+      "video-ai-characters-3",
+    ]);
 
     const healthCareDriveIds = MEDIA_MANIFEST.videos
       .filter((v) => v.groupSlug === "health-care")
@@ -197,9 +211,9 @@ describe("Helal Media Production — Canonical Data & Bilingual Integrity", () =
       (acc, g) => acc + g.assetIds.length,
       0
     );
-    expect(totalIndustryVideoAssets).toBe(22);
-    expect(MEDIA_MANIFEST.videos).toHaveLength(23);
-    expect(MEDIA_MANIFEST.summary.videosVerified).toBe(23);
+    expect(totalIndustryVideoAssets).toBe(27);
+    expect(MEDIA_MANIFEST.videos).toHaveLength(28);
+    expect(MEDIA_MANIFEST.summary.videosVerified).toBe(28);
     expect(MEDIA_MANIFEST.summary.videosBlocked).toBe(0);
     for (const video of MEDIA_MANIFEST.videos) {
       expect(video.status).toBe("verified");
@@ -372,7 +386,7 @@ describe("Helal Media Production — Canonical Data & Bilingual Integrity", () =
     }
 
     // 4. Verify all media manifest localPath and posterPath values point exclusively to local public/ paths
-    expect(MEDIA_MANIFEST.summary.totalAssets).toBe(105);
+    expect(MEDIA_MANIFEST.summary.totalAssets).toBe(137);
     expect(BUSINESS_CONFIG.officialSlogan.ar).toBe("التسويق ملوش كتالوج");
     expect(SITE_COPY.en.footer.tagline).toBe("التسويق ملوش كتالوج");
     expect(SITE_COPY.ar.footer.tagline).toBe("التسويق ملوش كتالوج");

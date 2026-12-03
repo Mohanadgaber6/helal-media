@@ -1,28 +1,60 @@
 "use client";
 
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useCallback, useEffect } from "react";
+import { useReducedMotion } from "framer-motion";
 import {
   DesignShowcaseBox,
   Locale,
   MediaAssetRecord,
 } from "@/data/types";
-import {
-  DESIGN_SHOWCASE_BOXES,
-  getCopy,
-} from "@/data/content";
+import { DESIGN_SHOWCASE_BOXES, getCopy } from "@/data/content";
 import { getMediaAssetsByIds } from "@/data/media";
 import { CollectionHero } from "./CollectionHero";
 import { MediaLightbox } from "./MediaLightbox";
 import { FinalCTA } from "./FinalCTA";
+import {
+  GalleryVariant,
+  PortfolioGalleryStage,
+} from "./PortfolioGalleryStage";
+
+const GALLERY_MODES: {
+  id: GalleryVariant;
+  label: Record<Locale, string>;
+}[] = [
+  { id: "arc-3d", label: { en: "3D Curved", ar: "منحني ثلاثي الأبعاد" } },
+  { id: "coverflow", label: { en: "Coverflow", ar: "كفر فلو" } },
+  { id: "fan-stack", label: { en: "Fan Cards", ar: "مروحة البطاقات" } },
+  { id: "focus-carousel", label: { en: "Hover Focus", ar: "تركيز تفاعلي" } },
+  { id: "flip-cards", label: { en: "3D Flip", ar: "قلب ثلاثي الأبعاد" } },
+];
 
 export function DesignClientShowcase({ lang }: { lang: Locale }) {
   const copy = getCopy(lang);
+  const [highlightedDesignId, setHighlightedDesignId] = useState<string | null>(
+    null
+  );
   const [lightboxState, setLightboxState] = useState<{
     title: string;
     credit: string;
     assets: MediaAssetRecord[];
     index: number;
   } | null>(null);
+
+  // Support deep-linking from Homepage "Our Latest Work at Helal Media" (?design=<id>)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const targetId = params.get("design");
+    if (targetId) {
+      setHighlightedDesignId(targetId);
+      const box1El = document.getElementById("showcase-box-1");
+      if (box1El) {
+        window.setTimeout(() => {
+          box1El.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 120);
+      }
+    }
+  }, []);
 
   return (
     <div
@@ -40,9 +72,11 @@ export function DesignClientShowcase({ lang }: { lang: Locale }) {
       />
 
       {/* =====================================================================
-          5 Interactive Curated Design Showcase Boxes (34 Designs Total)
-          Full 4:5 (1080×1350) Artwork Proportions with Zero Cropping,
-          Complete EN/AR Localization, and Omar Abdelrahim IP Attribution.
+          8 Interactive Showcase Collections across all 5 Gallery Experiences
+          - 3D Curved Gallery, 3D Coverflow Carousel, Fan Card Gallery,
+            Hover-to-Focus Gallery, Interactive 3D Flip Cards
+          - Zero duplicate projects; original Hilal Media assets preserved
+          - Interactive mode switcher per collection
          ===================================================================== */}
       <div
         data-testid="designs-interactive-showcases"
@@ -57,6 +91,7 @@ export function DesignClientShowcase({ lang }: { lang: Locale }) {
               boxIndex={boxIdx}
               assets={boxAssets}
               lang={lang}
+              highlightedDesignId={boxIdx === 0 ? highlightedDesignId : null}
               onOpenLightbox={(index) =>
                 setLightboxState({
                   title: box.title[lang],
@@ -110,29 +145,37 @@ export function DesignClientShowcase({ lang }: { lang: Locale }) {
   );
 }
 
-/**
- * Interactive Framed Showcase Box
- * - Supports 1080×1350 (4:5 aspect ratio) portrait designs with object-contain so full artwork is never cropped.
- * - Fully localized in English and Arabic.
- * - Includes the exact Omar Abdelrahim Intellectual Property attribution line in Box 1.
- */
 function InteractiveDesignBox({
   box,
   boxIndex,
   assets,
   lang,
+  highlightedDesignId,
   onOpenLightbox,
 }: {
   box: DesignShowcaseBox;
   boxIndex: number;
   assets: MediaAssetRecord[];
   lang: Locale;
+  highlightedDesignId: string | null;
   onOpenLightbox: (index: number) => void;
 }) {
+  const prefersReducedMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
-  const pointerStartX = useRef<number | null>(null);
+  const [activeVariant, setActiveVariant] = useState<GalleryVariant>(
+    box.variant
+  );
+  const [isInteracting, setIsInteracting] = useState(false);
   const total = assets.length || 1;
   const isAr = lang === "ar";
+
+  useEffect(() => {
+    if (!highlightedDesignId) return;
+    const matchIdx = assets.findIndex((a) => a.id === highlightedDesignId);
+    if (matchIdx >= 0) {
+      setActiveIndex(matchIdx);
+    }
+  }, [highlightedDesignId, assets]);
 
   const goPrev = useCallback(() => {
     setActiveIndex((prev) => (prev - 1 + total) % total);
@@ -142,60 +185,85 @@ function InteractiveDesignBox({
     setActiveIndex((prev) => (prev + 1) % total);
   }, [total]);
 
-  const handlePointerDown = (e: React.PointerEvent) => {
-    pointerStartX.current = e.clientX;
-  };
+  // Gentle auto-advance on Box 1 when in curved/coverflow mode and not interacting
+  useEffect(() => {
+    if (
+      boxIndex !== 0 ||
+      prefersReducedMotion ||
+      isInteracting ||
+      highlightedDesignId ||
+      (activeVariant !== "arc-3d" && activeVariant !== "coverflow")
+    ) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % total);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [
+    boxIndex,
+    prefersReducedMotion,
+    isInteracting,
+    highlightedDesignId,
+    activeVariant,
+    total,
+  ]);
 
-  const handlePointerUp = (e: React.PointerEvent) => {
-    if (pointerStartX.current === null) return;
-    const dx = e.clientX - pointerStartX.current;
-    pointerStartX.current = null;
-    if (Math.abs(dx) > 40) {
-      if (dx < 0) goNext();
-      else goPrev();
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      setIsInteracting(true);
+      goPrev();
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      setIsInteracting(true);
+      goNext();
     }
   };
 
-  const getSignedOffset = (idx: number) => {
-    let diff = idx - activeIndex;
-    const half = Math.floor(total / 2);
-    if (diff > half) diff -= total;
-    if (diff < -half) diff += total;
-    return diff;
-  };
-
   const headingFont = isAr ? "font-arabic" : "font-display";
-  const expandLabel = isAr ? "تكبير ⤢" : "Expand ⤢";
-  const viewFullLabel = isAr ? "عرض كامل ⤢" : "View Full ⤢";
-  const dragHint = isAr
-    ? "اسحب أو مرر لاستكشاف التصميمات"
-    : "Drag or swipe to explore";
+  const categoryLabel = box.eyebrow
+    ? box.eyebrow[lang]
+    : box.title[lang];
 
   return (
     <section
+      id={`showcase-box-${boxIndex + 1}`}
       dir={isAr ? "rtl" : "ltr"}
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      onMouseEnter={() => setIsInteracting(true)}
+      onMouseLeave={() => setIsInteracting(false)}
+      onFocus={() => setIsInteracting(true)}
+      onBlur={() => setIsInteracting(false)}
+      aria-roledescription="carousel"
+      aria-label={box.title[lang]}
       data-testid={`design-showcase-box-${boxIndex + 1}`}
-      className="relative overflow-hidden rounded-[28px] border border-brandPurple/25 bg-[#090612] px-4 py-12 sm:px-8 sm:py-16 lg:px-12 shadow-[0_24px_80px_rgba(0,0,0,0.75)]"
+      className="relative overflow-hidden rounded-[28px] border border-brandPurple/25 bg-[#090612] px-4 py-12 sm:px-8 sm:py-16 lg:px-12 shadow-[0_24px_80px_rgba(0,0,0,0.75)] focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
     >
       {/* Top & Center Ambient Studio Glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_65%_50%_at_50%_55%,rgba(129,69,202,0.18)_0%,rgba(20,172,243,0.06)_48%,transparent_75%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_65%_50%_at_50%_55%,rgba(129,69,202,0.2)_0%,rgba(20,172,243,0.08)_48%,transparent_75%)]"
       />
 
       {/* Header */}
-      <div className="relative z-10 mx-auto max-w-3xl text-center mb-10 sm:mb-14">
+      <div className="relative z-10 mx-auto max-w-3xl text-center mb-8 sm:mb-10">
         {boxIndex === 0 ? (
           <>
             <span
               data-testid="showcase-box-1-eyebrow"
-              className="inline-block rounded-full border border-brandPurple/40 bg-brandPurple/15 px-4 py-1 text-xs font-extrabold uppercase tracking-[0.18em] text-brandBlue mb-4"
+              className="inline-block rounded-full border border-brandPurple/45 bg-brandPurple/20 px-4 py-1 text-xs font-extrabold uppercase tracking-[0.16em] text-brandBlue mb-4"
             >
-              {box.eyebrow ? box.eyebrow[lang] : isAr ? "من إبداع فريقنا" : "BY OUR TEAM"}
+              {box.eyebrow
+                ? box.eyebrow[lang]
+                : isAr
+                ? "من إبداع فريقنا"
+                : "BY OUR TEAM"}
             </span>
             <h2
               data-testid="showcase-box-1-heading"
-              className={`${headingFont} text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-alabaster leading-[1.2]`}
+              className={`${headingFont} text-2xl sm:text-4xl lg:text-5xl font-extrabold text-alabaster leading-[1.2]`}
             >
               {box.subtitle ? box.subtitle[lang] : box.title[lang]}
             </h2>
@@ -203,7 +271,7 @@ function InteractiveDesignBox({
               <p
                 dir="ltr"
                 data-testid="omar-ip-attribution"
-                className="mt-4 inline-block rounded-full border border-brandBlue/35 bg-brand-gradient-subtle px-5 py-2 font-sans text-xs sm:text-sm md:text-base font-bold tracking-wide text-brand-gradient shadow-[0_0_24px_rgba(20,172,243,0.18)]"
+                className="mt-5 inline-block rounded-full border border-brandBlue/60 bg-[#140F28]/95 px-6 py-2.5 font-sans text-xs sm:text-sm md:text-base font-bold tracking-wide text-alabaster shadow-[0_0_24px_rgba(20,172,243,0.22)]"
               >
                 {box.ipAttribution}
               </p>
@@ -212,249 +280,69 @@ function InteractiveDesignBox({
         ) : (
           <>
             {box.eyebrow && (
-              <span className="inline-block rounded-full border border-brandBlue/35 bg-brand-gradient-subtle px-4 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-brandBlue mb-3">
+              <span className="inline-block rounded-full border border-brandBlue/40 bg-brand-gradient-subtle px-4 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-brandBlue mb-3">
                 {box.eyebrow[lang]}
               </span>
             )}
             <h2
               data-testid={`showcase-box-${boxIndex + 1}-heading`}
-              className={`${headingFont} text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-alabaster leading-[1.25]`}
+              className={`${headingFont} text-2xl sm:text-3xl lg:text-4xl font-bold text-alabaster leading-[1.25]`}
             >
               {box.title[lang]}
             </h2>
           </>
         )}
-      </div>
 
-      {/* Interactive Stage: Variant-Specific 3D / Expanding Motion (dir="ltr" for consistent 3D math) */}
-      {box.variant === "expand-strip" ? (
+        {/* Interactive Experience Switcher */}
         <div
-          dir="ltr"
-          onPointerDown={handlePointerDown}
-          onPointerUp={handlePointerUp}
-          className="relative z-10 mx-auto flex h-[360px] sm:h-[440px] max-w-6xl items-stretch gap-2.5 sm:gap-3.5 overflow-x-auto sm:overflow-hidden pb-2 select-none"
+          role="tablist"
+          aria-label={isAr ? "نمط العرض التفاعلي" : "Gallery View Mode"}
+          className="mt-6 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2"
         >
-          {assets.map((asset, idx) => {
-            const isSelected = idx === activeIndex;
-            const imgSrc = asset.localPath || "/brand/helal-symbol.svg";
+          {GALLERY_MODES.map((mode) => {
+            const selected = activeVariant === mode.id;
             return (
-              <div
-                key={asset.id}
-                data-testid={`showcase-card-${asset.id}`}
-                onMouseEnter={() => setActiveIndex(idx)}
+              <button
+                key={mode.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                data-testid={`showcase-mode-${boxIndex + 1}-${mode.id}`}
                 onClick={() => {
-                  if (isSelected) onOpenLightbox(idx);
-                  else setActiveIndex(idx);
+                  setIsInteracting(true);
+                  setActiveVariant(mode.id);
                 }}
-                style={{
-                  flex: isSelected ? "3.4 1 0%" : "1 1 0%",
-                }}
-                className={`group relative min-w-[90px] sm:min-w-[64px] cursor-pointer overflow-hidden rounded-2xl border bg-[#07050E] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  isSelected
-                    ? "border-brandBlue/70 shadow-[0_20px_50px_rgba(129,69,202,0.4)]"
-                    : "border-white/10 opacity-65 hover:opacity-90"
+                className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue ${
+                  selected
+                    ? "bg-brand-gradient text-white shadow-brandGlow"
+                    : "border border-white/15 bg-white/[0.04] text-pewter hover:border-brandBlue/50 hover:text-alabaster"
                 }`}
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={imgSrc}
-                  alt={`${box.title[lang]} — ${idx + 1}`}
-                  width={1080}
-                  height={1350}
-                  loading={boxIndex === 0 && idx < 3 ? "eager" : "lazy"}
-                  draggable={false}
-                  className={`h-full w-full transition-transform duration-500 ${
-                    isSelected
-                      ? "object-contain p-1.5 sm:p-2"
-                      : "object-cover object-center"
-                  }`}
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
-                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs font-mono text-white/90">
-                  <span className="rounded-full bg-black/60 backdrop-blur-md px-2.5 py-1 border border-white/15">
-                    0{idx + 1}
-                  </span>
-                  {isSelected && (
-                    <span className="rounded-full bg-brand-gradient px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm">
-                      {viewFullLabel}
-                    </span>
-                  )}
-                </div>
-              </div>
+                {mode.label[lang]}
+              </button>
             );
           })}
         </div>
-      ) : (
-        /* 3D Concave Arc / Fan Stack / Focus Carousel Stage supporting 1080×1350 (4:5) full uncropped artwork */
-        <div
-          dir="ltr"
-          onPointerDown={handlePointerDown}
-          onPointerUp={handlePointerUp}
-          style={{ perspective: "1100px" }}
-          className="relative z-10 mx-auto h-[370px] sm:h-[460px] w-full max-w-5xl select-none cursor-grab active:cursor-grabbing flex items-center justify-center overflow-hidden"
-        >
-          {assets.map((asset, idx) => {
-            const offset = getSignedOffset(idx);
-            const absOffset = Math.abs(offset);
-            const isVisible = absOffset <= 3;
-
-            let translateX = offset * 175;
-            let translateY = absOffset * absOffset * 8;
-            let translateZ = -absOffset * 95;
-            let rotateY = offset * -14;
-            let rotateZ = 0;
-            let scale = Math.max(0.68, 1 - absOffset * 0.11);
-
-            if (box.variant === "fan-stack") {
-              translateX = offset * 145;
-              translateY = absOffset * 16;
-              rotateY = offset * -6;
-              rotateZ = offset * 4.5;
-            } else if (box.variant === "focus-carousel") {
-              translateX = offset * 195;
-              translateY = 0;
-              rotateY = offset * -8;
-              scale = offset === 0 ? 1.03 : Math.max(0.74, 0.88 - absOffset * 0.08);
-            } else if (box.variant === "film-strip") {
-              translateX = offset * 210;
-              translateY = absOffset * 6;
-              rotateY = offset * -10;
-            }
-
-            const imgSrc = asset.localPath || "/brand/helal-symbol.svg";
-
-            return (
-              <div
-                key={asset.id}
-                data-testid={`showcase-card-${asset.id}`}
-                onClick={() => {
-                  if (offset === 0) onOpenLightbox(idx);
-                  else setActiveIndex(idx);
-                }}
-                style={{
-                  transform: `translate3d(${translateX}px, ${translateY}px, ${translateZ}px) rotateY(${rotateY}deg) rotateZ(${rotateZ}deg) scale(${scale})`,
-                  zIndex: 20 - absOffset * 3,
-                  opacity: isVisible ? Math.max(0.25, 1 - absOffset * 0.25) : 0,
-                  filter:
-                    box.variant === "focus-carousel" && absOffset > 0
-                      ? `blur(${Math.min(4, absOffset * 1.5)}px)`
-                      : "none",
-                  pointerEvents: isVisible ? "auto" : "none",
-                }}
-                className={`group absolute w-[240px] sm:w-[310px] aspect-[4/5] rounded-2xl overflow-hidden border bg-[#07050E] flex items-center justify-center transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  offset === 0
-                    ? "border-brandBlue/75 shadow-[0_24px_65px_rgba(129,69,202,0.5)]"
-                    : "border-white/15 shadow-[0_14px_35px_rgba(0,0,0,0.65)] hover:border-brandPurple/50"
-                }`}
-              >
-                {/* 1080×1350 (4:5) Portrait Container with object-contain so zero artwork is ever cropped */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={imgSrc}
-                  alt={`${box.title[lang]} — ${idx + 1}`}
-                  width={1080}
-                  height={1350}
-                  loading={boxIndex === 0 && idx < 3 ? "eager" : "lazy"}
-                  draggable={false}
-                  className="h-full w-full object-contain object-center bg-[#07050E]"
-                />
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
-                <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs font-mono text-white">
-                  <span className="rounded-full bg-black/65 backdrop-blur-md px-2.5 py-1 border border-white/15">
-                    0{idx + 1} / 0{total}
-                  </span>
-                  {offset === 0 && (
-                    <span className="rounded-full bg-brand-gradient px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm">
-                      {expandLabel}
-                    </span>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-
-      {/* Controls: Prev Arrow + Pagination Dots + Next Arrow + Drag Hint */}
-      <div
-        dir="ltr"
-        className="relative z-10 mt-8 flex flex-col items-center gap-3"
-      >
-        <div className="flex items-center gap-5">
-          <button
-            type="button"
-            onClick={goPrev}
-            aria-label={isAr ? "التصميم السابق" : "Previous design"}
-            data-testid={`showcase-prev-${boxIndex + 1}`}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-brandPurple/40 bg-brandPurple/15 text-alabaster transition-all duration-200 hover:scale-105 hover:border-brandBlue hover:bg-brandPurple/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-4 w-4"
-              aria-hidden="true"
-            >
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
-          </button>
-
-          {/* Pagination Dots */}
-          <div className="flex items-center gap-2">
-            {assets.map((asset, idx) => {
-              const isActive = idx === activeIndex;
-              return (
-                <button
-                  key={asset.id}
-                  type="button"
-                  onClick={() => setActiveIndex(idx)}
-                  aria-label={`${isAr ? "انتقل إلى التصميم" : "Go to design"} ${
-                    idx + 1
-                  }`}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    isActive
-                      ? "w-7 bg-brand-gradient shadow-[0_0_10px_rgba(20,172,243,0.6)]"
-                      : "w-2 bg-white/25 hover:bg-white/45"
-                  }`}
-                />
-              );
-            })}
-          </div>
-
-          <button
-            type="button"
-            onClick={goNext}
-            aria-label={isAr ? "التصميم التالي" : "Next design"}
-            data-testid={`showcase-next-${boxIndex + 1}`}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-brandPurple/40 bg-brandPurple/15 text-alabaster transition-all duration-200 hover:scale-105 hover:border-brandBlue hover:bg-brandPurple/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-4 w-4"
-              aria-hidden="true"
-            >
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </button>
-        </div>
-
-        <p
-          dir={isAr ? "rtl" : "ltr"}
-          className={`text-[11px] font-medium tracking-[0.14em] uppercase text-pewter/75 ${
-            isAr ? "font-arabic tracking-normal text-xs" : ""
-          }`}
-        >
-          {dragHint}
-        </p>
       </div>
+
+      {/* Interactive Gallery Stage */}
+      <PortfolioGalleryStage
+        assets={assets}
+        variant={activeVariant}
+        lang={lang}
+        title={box.title[lang]}
+        categoryLabel={categoryLabel}
+        activeIndex={activeIndex}
+        onActiveIndexChange={(idx) => {
+          setIsInteracting(true);
+          setActiveIndex(idx);
+        }}
+        onOpenPreview={(idx) => onOpenLightbox(idx)}
+        cardTestIdPrefix="showcase-card"
+        controlsTestIdPrefix="showcase"
+        boxNumber={boxIndex + 1}
+        eagerCount={boxIndex === 0 ? 4 : 2}
+      />
     </section>
   );
 }

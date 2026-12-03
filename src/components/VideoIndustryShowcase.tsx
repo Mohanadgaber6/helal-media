@@ -16,8 +16,10 @@ export function VideoIndustryShowcase({ lang }: { lang: Locale }) {
   const copy = getCopy(lang);
   const prefersReducedMotion = useReducedMotion();
   const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const videoRefs = useRef<Record<string, HTMLVideoElement | null>>({});
   const introAsset = getMediaAssetById(HELAL_INTRO_VIDEO.id);
+  const isAr = lang === "ar";
 
   const registerVideoRef = useCallback(
     (id: string, el: HTMLVideoElement | null) => {
@@ -56,6 +58,11 @@ export function VideoIndustryShowcase({ lang }: { lang: Locale }) {
     });
   }, []);
 
+  const visibleGroups =
+    selectedCategory === "all"
+      ? VIDEO_INDUSTRY_GROUPS
+      : VIDEO_INDUSTRY_GROUPS.filter((g) => g.slug === selectedCategory);
+
   return (
     <div
       data-testid="videos-collection-page"
@@ -71,10 +78,56 @@ export function VideoIndustryShowcase({ lang }: { lang: Locale }) {
         inThisCollection={copy.videosPage.inThisCollection}
       />
 
-      {/* Five Industry Cinematic Sections + Featured HELAL Media Intro Section Before Client Collections */}
-      <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8 space-y-28 sm:space-y-36">
-        {/* Featured HELAL Media Introductory Video Section (Before Health Care & All Client Collections) */}
-        {introAsset && (
+      {/* Category Filter & Navigation Pills (Includes Motion Graphics / موشن جرافيك) */}
+      <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 lg:px-8">
+        <div
+          role="tablist"
+          aria-label={isAr ? "تصفية الفيديوهات حسب القسم" : "Filter videos by category"}
+          data-testid="video-category-filter-bar"
+          className="flex flex-wrap items-center gap-2.5"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={selectedCategory === "all"}
+            data-testid="video-filter-all"
+            onClick={() => setSelectedCategory("all")}
+            className={`rounded-full border px-4 py-2 text-xs sm:text-sm font-bold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue ${
+              selectedCategory === "all"
+                ? "border-transparent bg-brand-gradient text-alabaster shadow-brandGlow"
+                : "border-white/15 bg-white/[0.04] text-pewter hover:border-brandBlue/50 hover:text-alabaster"
+            }`}
+          >
+            {isAr ? "جميع الأقسام" : "All Categories"}
+          </button>
+
+          {VIDEO_INDUSTRY_GROUPS.map((group) => {
+            const isSelected = selectedCategory === group.slug;
+            return (
+              <button
+                key={group.id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                data-testid={`video-filter-${group.slug}`}
+                onClick={() => setSelectedCategory(group.slug)}
+                className={`rounded-full border px-4 py-2 text-xs sm:text-sm font-bold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue ${
+                  isSelected
+                    ? "border-transparent bg-brand-gradient text-alabaster shadow-brandGlow"
+                    : "border-white/15 bg-white/[0.04] text-pewter hover:border-brandBlue/50 hover:text-alabaster"
+                }`}
+              >
+                {group.title[lang]}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Featured HELAL Media Intro Section + Industry Sections */}
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8 space-y-28 sm:space-y-36">
+        {/* Featured HELAL Media Introductory Video Section (Autoplays Muted When Visible) */}
+        {selectedCategory === "all" && introAsset && (
           <motion.section
             id="helal-media-intro"
             data-testid="helal-intro-video-section"
@@ -91,7 +144,7 @@ export function VideoIndustryShowcase({ lang }: { lang: Locale }) {
               <div className="lg:col-span-5 space-y-5">
                 <div className="inline-flex items-center gap-2.5">
                   <span className="font-mono text-xs font-bold uppercase tracking-widest text-brand-gradient">
-                    {lang === "ar" ? "فيديو تعريفي" : "Featured Reel"}
+                    {isAr ? "فيديو تعريفي" : "Featured Reel"}
                   </span>
                   <span className="h-1 w-8 rounded-full bg-brand-gradient" />
                 </div>
@@ -107,7 +160,7 @@ export function VideoIndustryShowcase({ lang }: { lang: Locale }) {
                 <div
                   data-testid="helal-intro-video-description"
                   className={`space-y-3 text-base sm:text-lg lg:text-xl leading-relaxed text-pewter ${
-                    lang === "ar" ? "font-arabic" : "font-sans"
+                    isAr ? "font-arabic" : "font-sans"
                   }`}
                 >
                   {HELAL_INTRO_VIDEO.paragraphs[lang].map((line, lineIdx) => (
@@ -135,6 +188,7 @@ export function VideoIndustryShowcase({ lang }: { lang: Locale }) {
                     index={0}
                     lang={lang}
                     isActive={activeVideoId === introAsset.id}
+                    autoPlayWhenVisible={true}
                     registerRef={registerVideoRef}
                     onPlay={() => handleVideoPlay(introAsset.id)}
                     onPause={() => {
@@ -149,7 +203,7 @@ export function VideoIndustryShowcase({ lang }: { lang: Locale }) {
           </motion.section>
         )}
 
-        {VIDEO_INDUSTRY_GROUPS.map((group, groupIdx) => {
+        {visibleGroups.map((group, groupIdx) => {
           const assets = getMediaAssetsByIds(group.assetIds);
 
           return (
@@ -182,14 +236,14 @@ export function VideoIndustryShowcase({ lang }: { lang: Locale }) {
                       data-testid={`video-industry-count-${group.slug}`}
                       className="font-mono text-xs text-pewter"
                     >
-                      {assets.length} {lang === "ar" ? "فيديو" : "Films"}
+                      {assets.length} {isAr ? "فيديو" : "Films"}
                     </span>
                   </div>
 
                   <h3
                     data-testid={`video-industry-heading-${group.slug}`}
                     className={`font-bold text-alabaster ${
-                      lang === "ar"
+                      isAr
                         ? "font-arabic text-3xl sm:text-4xl lg:text-5xl leading-[1.2]"
                         : "font-display text-3xl sm:text-4xl lg:text-5xl leading-[1.08] tracking-tight"
                     }`}
@@ -207,7 +261,7 @@ export function VideoIndustryShowcase({ lang }: { lang: Locale }) {
 
                 {/* Playable Video Cards Grid */}
                 <div
-                  className={`lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 ${
+                  className={`lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 items-start ${
                     groupIdx % 2 === 1 ? "lg:order-1" : "lg:order-2"
                   }`}
                 >
@@ -339,6 +393,7 @@ function PlayableVideoCard({
   index,
   lang,
   isActive,
+  autoPlayWhenVisible = false,
   registerRef,
   onPlay,
   onPause,
@@ -349,12 +404,16 @@ function PlayableVideoCard({
   index: number;
   lang: Locale;
   isActive: boolean;
+  autoPlayWhenVisible?: boolean;
   registerRef: (id: string, el: HTMLVideoElement | null) => void;
   onPlay: () => void;
   onPause: () => void;
 }) {
   const copy = getCopy(lang);
+  const prefersReducedMotion = useReducedMotion();
+  const cardRef = useRef<HTMLElement | null>(null);
   const localRef = useRef<HTMLVideoElement | null>(null);
+  const userPausedRef = useRef(false);
   const [videoSrc, setVideoSrc] = useState<string>(
     asset.localPath || `/api/video/${asset.driveFileId}`
   );
@@ -362,7 +421,7 @@ function PlayableVideoCard({
   const [hasStarted, setHasStarted] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [isMuted, setIsMuted] = useState(false);
+  const [isMuted, setIsMuted] = useState(autoPlayWhenVisible);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(asset.duration || 0);
   const [showEmbed, setShowEmbed] = useState(false);
@@ -374,6 +433,12 @@ function PlayableVideoCard({
     localRef.current = el;
     registerRef(asset.id, el);
   };
+
+  // Native aspect ratio derived from actual video/poster dimensions (supports portrait reels AND landscape motion graphics)
+  const nativeAspect =
+    asset.width && asset.height
+      ? `${asset.width} / ${asset.height}`
+      : "9 / 16";
 
   // When another video becomes active, pause this video
   useEffect(() => {
@@ -397,9 +462,8 @@ function PlayableVideoCard({
           el.muted = isMuted;
           el.play().catch(() => {
             setIsLoading(false);
-            setShowEmbed(true);
-            setIsPlaying(true);
-            onPlay();
+            setHasStarted(false);
+            setIsPlaying(false);
           });
         }
       }, 30);
@@ -411,6 +475,42 @@ function PlayableVideoCard({
     setIsPlaying(true);
     onPlay();
   }, [asset.driveFileId, isMuted, onPlay, triedProxy, videoSrc]);
+
+  // Automatic muted inline playback when featured HELAL Media video enters the viewport
+  useEffect(() => {
+    if (!autoPlayWhenVisible || prefersReducedMotion || showEmbed) return;
+    const targetEl = cardRef.current;
+    if (!targetEl || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        const videoEl = localRef.current;
+        if (!videoEl) return;
+
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.45) {
+          if (!userPausedRef.current && videoEl.paused) {
+            videoEl.muted = true;
+            setIsMuted(true);
+            setHasStarted(true);
+            videoEl.play().catch(() => {
+              // Browser rejected autoplay: fall back gracefully to thumbnail + normal play button
+              setHasStarted(false);
+              setIsPlaying(false);
+            });
+          }
+        } else {
+          if (!videoEl.paused) {
+            videoEl.pause();
+          }
+        }
+      },
+      { threshold: [0, 0.45] }
+    );
+
+    observer.observe(targetEl);
+    return () => observer.disconnect();
+  }, [autoPlayWhenVisible, prefersReducedMotion, showEmbed]);
 
   const startOrTogglePlay = () => {
     if (showEmbed) {
@@ -428,16 +528,19 @@ function PlayableVideoCard({
     setHasStarted(true);
     el.muted = isMuted;
     if (el.paused) {
+      userPausedRef.current = false;
       setIsLoading(true);
       el.play().catch(() => {
         fallbackToProxyOrEmbed();
       });
     } else {
+      userPausedRef.current = true;
       el.pause();
     }
   };
 
   const resetToThumbnail = () => {
+    userPausedRef.current = true;
     const el = localRef.current;
     if (el) {
       el.pause();
@@ -501,6 +604,7 @@ function PlayableVideoCard({
 
   return (
     <article
+      ref={cardRef}
       data-testid={`video-asset-card-${asset.id}`}
       data-industry={asset.groupSlug}
       data-video-player="true"
@@ -510,7 +614,10 @@ function PlayableVideoCard({
           : "border-white/10 bg-carbon hover:border-brandPurple/50 hover:-translate-y-1 hover:shadow-[0_18px_42px_rgba(0,0,0,0.65)]"
       }`}
     >
-      <div className="relative w-full bg-obsidian flex items-center justify-center overflow-hidden aspect-[9/16] max-h-[540px]">
+      <div
+        style={{ aspectRatio: nativeAspect }}
+        className="relative w-full bg-obsidian flex items-center justify-center overflow-hidden max-h-[540px]"
+      >
         {showEmbed ? (
           <iframe
             src={`https://drive.google.com/file/d/${asset.driveFileId}/preview`}
@@ -523,9 +630,10 @@ function PlayableVideoCard({
             ref={setRefs}
             src={videoSrc}
             poster={asset.posterPath || undefined}
-            preload="none"
+            preload={autoPlayWhenVisible ? "metadata" : "none"}
             playsInline
             muted={isMuted}
+            loop={autoPlayWhenVisible}
             onPlay={() => {
               setHasStarted(true);
               setIsPlaying(true);
@@ -578,7 +686,7 @@ function PlayableVideoCard({
             posterPath={asset.posterPath}
             title={industryTitle}
             index={index}
-            eagerLoad={eagerThumbnail}
+            eagerLoad={eagerThumbnail || autoPlayWhenVisible}
             playLabel={copy.videosPage.playVideo}
             onPlayClick={startOrTogglePlay}
           />
@@ -594,7 +702,7 @@ function PlayableVideoCard({
           </div>
         )}
 
-        {/* Minimal Top Badge Bar (Industry Label + Reset Button Only — Does NOT clutter playback controls) */}
+        {/* Minimal Top Badge Bar (Industry Label + Reset Button Only) */}
         <div className="pointer-events-none z-20 absolute inset-x-0 top-0 flex items-center justify-between bg-gradient-to-b from-black/75 via-black/25 to-transparent p-3">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/65 backdrop-blur-md px-3 py-1 text-xs font-medium text-alabaster">
             <span
@@ -623,12 +731,7 @@ function PlayableVideoCard({
           )}
         </div>
 
-        {/* =====================================================================
-            Always-Visible Compact Bottom Control Bar (Requirements 8 & 9)
-            - Play/Pause, Progress Seek Bar, and Audio/Mute Toggle positioned at the BOTTOM.
-            - Audio/Mute button is ALWAYS visible (before and during playback, on mobile & desktop).
-            - Zero giant central playback overlays blocking faces or video content.
-           ===================================================================== */}
+        {/* Always-Visible Compact Bottom Control Bar */}
         {!showEmbed && (
           <div
             dir="ltr"

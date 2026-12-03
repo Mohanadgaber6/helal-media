@@ -8,6 +8,7 @@ import { IntroOverlay } from "@/components/IntroOverlay";
 import { LocaleDocumentSync } from "@/components/LocaleDocumentSync";
 import { SoundProvider } from "@/components/SoundProvider";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
+import { FloatingSectionNav } from "@/components/FloatingSectionNav";
 import { InteractiveMotionLayer } from "@/components/InteractiveMotionLayer";
 
 export function generateStaticParams() {
@@ -45,6 +46,7 @@ export default function LocaleLayout({
           {children}
         </main>
         <SiteFooter lang={lang} />
+        <FloatingSectionNav lang={lang} />
         <FloatingWhatsApp lang={lang} />
       </SoundProvider>
     </div>

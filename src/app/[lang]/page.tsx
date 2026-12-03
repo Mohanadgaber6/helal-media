@@ -5,6 +5,7 @@ import { isValidLocale } from "@/data/content";
 import { buildPageMetadata } from "@/lib/seo";
 import { Hero } from "@/components/Hero";
 import { AboutSection } from "@/components/AboutSection";
+import { LatestWorkSection } from "@/components/LatestWorkSection";
 import { ServicesPreview } from "@/components/ServicesPreview";
 import { WorkFolders } from "@/components/WorkFolders";
 import { StatsCounterSection } from "@/components/StatsCounterSection";
@@ -39,6 +40,7 @@ export default function HomePage({ params }: { params: { lang: string } }) {
     <div data-testid="home-page">
       <Hero lang={lang} />
       <AboutSection lang={lang} />
+      <LatestWorkSection lang={lang} />
       <ServicesPreview lang={lang} />
       <WorkFolders lang={lang} mode="home" />
       <StatsCounterSection lang={lang} />

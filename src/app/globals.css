@@ -70,7 +70,19 @@ body {
     background-clip: text;
     -webkit-text-fill-color: transparent;
     color: transparent;
-    animation: gradientFlow 6s linear infinite;
+    animation: gradientFlow 8s linear infinite;
+  }
+
+  /* Safe padding & line-height for Arabic display slogans using background-clip: text */
+  .slogan-arabic-safe {
+    font-family: 'Elgharib Tajarib Taweel Black', 'Cairo', system-ui, sans-serif;
+    letter-spacing: 0 !important;
+    line-height: 1.95 !important;
+    padding-top: 0.35rem;
+    padding-bottom: 0.45rem;
+    padding-inline: 0.15rem;
+    overflow: visible;
+    display: inline-block;
   }
 
   .bg-brand-gradient {
