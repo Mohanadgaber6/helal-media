@@ -197,7 +197,7 @@ export function PortfolioGalleryStage({
                 alt={cardTitle}
                 width={asset.width || 1080}
                 height={asset.height || 1080}
-                loading={idx < eagerCount ? "eager" : "lazy"}
+                loading={absOffset <= 2 && idx < eagerCount ? "eager" : "lazy"}
                 draggable={false}
                 className="h-full w-full object-contain object-center p-2 bg-[#07050E]"
               />
@@ -274,7 +274,7 @@ export function PortfolioGalleryStage({
                 alt={cardTitle}
                 width={asset.width || 1080}
                 height={asset.height || 1080}
-                loading={idx < eagerCount ? "eager" : "lazy"}
+                loading={absOffset <= 2 && idx < eagerCount ? "eager" : "lazy"}
                 draggable={false}
                 className="h-full w-full object-contain object-center p-2 bg-[#07050E]"
               />
@@ -359,7 +359,7 @@ export function PortfolioGalleryStage({
                 alt={cardTitle}
                 width={asset.width || 1080}
                 height={asset.height || 1080}
-                loading={idx < eagerCount ? "eager" : "lazy"}
+                loading={absOffset <= 2 && idx < eagerCount ? "eager" : "lazy"}
                 draggable={false}
                 className="h-full w-full object-contain object-center p-2 bg-[#07050E]"
               />
@@ -674,25 +674,42 @@ export function PortfolioGalleryStage({
             </svg>
           </button>
 
-          <div className="flex flex-wrap items-center justify-center gap-2 max-w-[240px] sm:max-w-none">
-            {assets.map((asset, idx) => {
-              const isActive = idx === activeIndex;
-              return (
-                <button
-                  key={asset.id}
-                  type="button"
-                  onClick={() => onActiveIndexChange(idx)}
-                  aria-label={`${isAr ? "انتقل إلى التصميم" : "Go to design"} ${
-                    idx + 1
-                  }`}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    isActive
-                      ? "w-7 bg-brand-gradient shadow-[0_0_10px_rgba(20,172,243,0.6)]"
-                      : "w-2 bg-white/30 hover:bg-white/55"
-                  }`}
-                />
-              );
-            })}
+          <div className="flex items-center justify-center gap-2">
+            {total <= 14 ? (
+              assets.map((asset, idx) => {
+                const isActive = idx === activeIndex;
+                return (
+                  <button
+                    key={asset.id}
+                    type="button"
+                    onClick={() => onActiveIndexChange(idx)}
+                    aria-label={`${isAr ? "انتقل إلى التصميم" : "Go to design"} ${
+                      idx + 1
+                    }`}
+                    className={`h-2 rounded-full transition-all duration-300 ${
+                      isActive
+                        ? "w-7 bg-brand-gradient shadow-[0_0_10px_rgba(20,172,243,0.6)]"
+                        : "w-2 bg-white/30 hover:bg-white/55"
+                    }`}
+                  />
+                );
+              })
+            ) : (
+              <div className="flex items-center gap-3 rounded-full border border-white/15 bg-white/[0.04] px-4 py-1.5">
+                <span className="font-mono text-xs font-bold text-alabaster">
+                  {String(activeIndex + 1).padStart(2, "0")} /{" "}
+                  {String(total).padStart(2, "0")}
+                </span>
+                <div className="h-1.5 w-24 sm:w-36 overflow-hidden rounded-full bg-white/15">
+                  <div
+                    className="h-full rounded-full bg-brand-gradient transition-all duration-300"
+                    style={{
+                      width: `${Math.round(((activeIndex + 1) / total) * 100)}%`,
+                    }}
+                  />
+                </div>
+              </div>
+            )}
           </div>
 
           <button

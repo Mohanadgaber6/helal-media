@@ -12,21 +12,7 @@ import { getMediaAssetsByIds } from "@/data/media";
 import { CollectionHero } from "./CollectionHero";
 import { MediaLightbox } from "./MediaLightbox";
 import { FinalCTA } from "./FinalCTA";
-import {
-  GalleryVariant,
-  PortfolioGalleryStage,
-} from "./PortfolioGalleryStage";
-
-const GALLERY_MODES: {
-  id: GalleryVariant;
-  label: Record<Locale, string>;
-}[] = [
-  { id: "arc-3d", label: { en: "3D Curved", ar: "منحني ثلاثي الأبعاد" } },
-  { id: "coverflow", label: { en: "Coverflow", ar: "كفر فلو" } },
-  { id: "fan-stack", label: { en: "Fan Cards", ar: "مروحة البطاقات" } },
-  { id: "focus-carousel", label: { en: "Hover Focus", ar: "تركيز تفاعلي" } },
-  { id: "flip-cards", label: { en: "3D Flip", ar: "قلب ثلاثي الأبعاد" } },
-];
+import { PortfolioGalleryStage } from "./PortfolioGalleryStage";
 
 export function DesignClientShowcase({ lang }: { lang: Locale }) {
   const copy = getCopy(lang);
@@ -40,7 +26,6 @@ export function DesignClientShowcase({ lang }: { lang: Locale }) {
     index: number;
   } | null>(null);
 
-  // Support deep-linking from Homepage "Our Latest Work at Helal Media" (?design=<id>)
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
@@ -72,11 +57,9 @@ export function DesignClientShowcase({ lang }: { lang: Locale }) {
       />
 
       {/* =====================================================================
-          8 Interactive Showcase Collections across all 5 Gallery Experiences
-          - 3D Curved Gallery, 3D Coverflow Carousel, Fan Card Gallery,
-            Hover-to-Focus Gallery, Interactive 3D Flip Cards
-          - Zero duplicate projects; original Hilal Media assets preserved
-          - Interactive mode switcher per collection
+          All Portfolio Design Sections — 3D Curved Gallery Only
+          - Includes BY OUR TEAM + all 12 Google Drive Industry Sections
+          - Preserves aspect ratios, brand identity, and full lightbox preview
          ===================================================================== */}
       <div
         data-testid="designs-interactive-showcases"
@@ -162,9 +145,6 @@ function InteractiveDesignBox({
 }) {
   const prefersReducedMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
-  const [activeVariant, setActiveVariant] = useState<GalleryVariant>(
-    box.variant
-  );
   const [isInteracting, setIsInteracting] = useState(false);
   const total = assets.length || 1;
   const isAr = lang === "ar";
@@ -185,14 +165,13 @@ function InteractiveDesignBox({
     setActiveIndex((prev) => (prev + 1) % total);
   }, [total]);
 
-  // Gentle auto-advance on Box 1 when in curved/coverflow mode and not interacting
+  // Gentle auto-advance on Box 1 when not interacting
   useEffect(() => {
     if (
       boxIndex !== 0 ||
       prefersReducedMotion ||
       isInteracting ||
-      highlightedDesignId ||
-      (activeVariant !== "arc-3d" && activeVariant !== "coverflow")
+      highlightedDesignId
     ) {
       return;
     }
@@ -200,14 +179,7 @@ function InteractiveDesignBox({
       setActiveIndex((prev) => (prev + 1) % total);
     }, 4500);
     return () => window.clearInterval(timer);
-  }, [
-    boxIndex,
-    prefersReducedMotion,
-    isInteracting,
-    highlightedDesignId,
-    activeVariant,
-    total,
-  ]);
+  }, [boxIndex, prefersReducedMotion, isInteracting, highlightedDesignId, total]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowLeft") {
@@ -222,9 +194,7 @@ function InteractiveDesignBox({
   };
 
   const headingFont = isAr ? "font-arabic" : "font-display";
-  const categoryLabel = box.eyebrow
-    ? box.eyebrow[lang]
-    : box.title[lang];
+  const categoryLabel = box.eyebrow ? box.eyebrow[lang] : box.title[lang];
 
   return (
     <section
@@ -248,87 +218,24 @@ function InteractiveDesignBox({
       />
 
       {/* Header */}
-      <div className="relative z-10 mx-auto max-w-3xl text-center mb-8 sm:mb-10">
-        {boxIndex === 0 ? (
-          <>
-            <span
-              data-testid="showcase-box-1-eyebrow"
-              className="inline-block rounded-full border border-brandPurple/45 bg-brandPurple/20 px-4 py-1 text-xs font-extrabold uppercase tracking-[0.16em] text-brandBlue mb-4"
-            >
-              {box.eyebrow
-                ? box.eyebrow[lang]
-                : isAr
-                ? "من إبداع فريقنا"
-                : "BY OUR TEAM"}
-            </span>
-            <h2
-              data-testid="showcase-box-1-heading"
-              className={`${headingFont} text-2xl sm:text-4xl lg:text-5xl font-extrabold text-alabaster leading-[1.2]`}
-            >
-              {box.subtitle ? box.subtitle[lang] : box.title[lang]}
-            </h2>
-            {box.ipAttribution && (
-              <p
-                dir="ltr"
-                data-testid="omar-ip-attribution"
-                className="mt-5 inline-block rounded-full border border-brandBlue/60 bg-[#140F28]/95 px-6 py-2.5 font-sans text-xs sm:text-sm md:text-base font-bold tracking-wide text-alabaster shadow-[0_0_24px_rgba(20,172,243,0.22)]"
-              >
-                {box.ipAttribution}
-              </p>
-            )}
-          </>
-        ) : (
-          <>
-            {box.eyebrow && (
-              <span className="inline-block rounded-full border border-brandBlue/40 bg-brand-gradient-subtle px-4 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-brandBlue mb-3">
-                {box.eyebrow[lang]}
-              </span>
-            )}
-            <h2
-              data-testid={`showcase-box-${boxIndex + 1}-heading`}
-              className={`${headingFont} text-2xl sm:text-3xl lg:text-4xl font-bold text-alabaster leading-[1.25]`}
-            >
-              {box.title[lang]}
-            </h2>
-          </>
+      <div className="relative z-10 mx-auto max-w-3xl text-center mb-8 sm:mb-12">
+        {box.eyebrow && (
+          <span className="inline-block rounded-full border border-brandBlue/40 bg-brand-gradient-subtle px-4 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-brandBlue mb-3">
+            {box.eyebrow[lang]}
+          </span>
         )}
-
-        {/* Interactive Experience Switcher */}
-        <div
-          role="tablist"
-          aria-label={isAr ? "نمط العرض التفاعلي" : "Gallery View Mode"}
-          className="mt-6 flex flex-wrap items-center justify-center gap-1.5 sm:gap-2"
+        <h2
+          data-testid={`showcase-box-${boxIndex + 1}-heading`}
+          className={`${headingFont} text-2xl sm:text-3xl lg:text-4xl font-bold text-alabaster leading-[1.25]`}
         >
-          {GALLERY_MODES.map((mode) => {
-            const selected = activeVariant === mode.id;
-            return (
-              <button
-                key={mode.id}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                data-testid={`showcase-mode-${boxIndex + 1}-${mode.id}`}
-                onClick={() => {
-                  setIsInteracting(true);
-                  setActiveVariant(mode.id);
-                }}
-                className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue ${
-                  selected
-                    ? "bg-brand-gradient text-white shadow-brandGlow"
-                    : "border border-white/15 bg-white/[0.04] text-pewter hover:border-brandBlue/50 hover:text-alabaster"
-                }`}
-              >
-                {mode.label[lang]}
-              </button>
-            );
-          })}
-        </div>
+          {box.title[lang]}
+        </h2>
       </div>
 
-      {/* Interactive Gallery Stage */}
+      {/* 3D Curved Gallery Only */}
       <PortfolioGalleryStage
         assets={assets}
-        variant={activeVariant}
+        variant="arc-3d"
         lang={lang}
         title={box.title[lang]}
         categoryLabel={categoryLabel}

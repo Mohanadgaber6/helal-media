@@ -120,13 +120,13 @@ describe("Helal Media Production — Canonical Data & Bilingual Integrity", () =
       0
     );
     expect(totalDesignAssets).toBe(24);
-    expect(DESIGN_SHOWCASE_BOXES).toHaveLength(8);
+    expect(DESIGN_SHOWCASE_BOXES).toHaveLength(12);
     expect(DESIGN_SHOWCASE_BOXES.map((b) => b.assetIds.length)).toEqual([
-      12, 8, 7, 6, 5, 6, 5, 4,
+      8, 20, 52, 32, 35, 27, 89, 10, 36, 12, 10, 6,
     ]);
-    expect(TOTAL_SHOWCASE_DESIGN_COUNT).toBe(53);
-    expect(MEDIA_MANIFEST.designs).toHaveLength(85);
-    expect(MEDIA_MANIFEST.summary.designImagesVerified).toBe(85);
+    expect(TOTAL_SHOWCASE_DESIGN_COUNT).toBe(337);
+    expect(MEDIA_MANIFEST.designs).toHaveLength(422);
+    expect(MEDIA_MANIFEST.summary.designImagesVerified).toBe(422);
     expect(MEDIA_MANIFEST.summary.designImagesBlocked).toBe(0);
     for (const design of MEDIA_MANIFEST.designs) {
       expect(design.status).toBe("verified");
@@ -386,7 +386,7 @@ describe("Helal Media Production — Canonical Data & Bilingual Integrity", () =
     }
 
     // 4. Verify all media manifest localPath and posterPath values point exclusively to local public/ paths
-    expect(MEDIA_MANIFEST.summary.totalAssets).toBe(137);
+    expect(MEDIA_MANIFEST.summary.totalAssets).toBe(474);
     expect(BUSINESS_CONFIG.officialSlogan.ar).toBe("التسويق ملوش كتالوج");
     expect(SITE_COPY.en.footer.tagline).toBe("التسويق ملوش كتالوج");
     expect(SITE_COPY.ar.footer.tagline).toBe("التسويق ملوش كتالوج");
@@ -397,9 +397,6 @@ describe("Helal Media Production — Canonical Data & Bilingual Integrity", () =
     );
     expect(SITE_COPY.ar.workHub.supportingCopy).toBe(
       "استكشف الأعمال الإبداعية التي قدمها فريقنا عبر مختلف القطاعات والمجالات."
-    );
-    expect(DESIGN_SHOWCASE_BOXES[0].ipAttribution).toBe(
-      "All Creative Works Featured Are the Intellectual Property of Omar Abdelrahim."
     );
     const fontFileAbs = path.join(
       publicDir,

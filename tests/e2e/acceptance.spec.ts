@@ -191,19 +191,18 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
     await expect(page.getByTestId("about-country-ae")).toContainText("UAE");
     await expect(page.getByTestId("about-country-kw")).toContainText("Kuwait");
 
-    // Modification 04: Our Latest Work at Helal Media section between About Us and Services
-    const latestWorkSection = page.getByTestId("latest-work-section");
-    await expect(latestWorkSection).toBeVisible();
-    await expect(page.getByTestId("latest-work-heading")).toHaveText(
-      "Our Latest Work at Helal Media"
+    // Cinematic full-width campaign Hero image with headline & slogan directly below (no carousel in Hero)
+    const heroImg = page.getByTestId("hero-campaign-image");
+    await expect(heroImg).toBeVisible();
+    await expect(page.getByTestId("hero-coverflow-stage")).toHaveCount(0);
+    await expect(page.getByTestId("latest-work-section")).toHaveCount(0);
+    const heroImgBox = await heroImg.boundingBox();
+    const heroHeadlineBox = await page.getByTestId("hero-headline").boundingBox();
+    expect(heroImgBox).not.toBeNull();
+    expect(heroHeadlineBox).not.toBeNull();
+    expect(heroHeadlineBox!.y).toBeGreaterThanOrEqual(
+      heroImgBox!.y + heroImgBox!.height - 20
     );
-    await expect(page.getByTestId("latest-work-card-design-latest-1")).toHaveAttribute(
-      "href",
-      "/en/work/designs?design=design-latest-1#showcase-box-1"
-    );
-    await expect(
-      page.getByTestId("latest-work-card-design-coverflow-1")
-    ).toHaveCount(0);
 
     // 3.3 Services Preview: Left = Branding, Center = Social Media Management (larger focal point), Right = Content Strategy
     const leftCard = page.getByTestId("service-preview-card-left");
@@ -380,42 +379,15 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
       "Overview"
     );
 
-    // Modifications 05, 06, 07, 09: Verify all 8 Interactive Design Showcase Boxes (52 square 1:1 showcase cards), bright Omar Abdelrahim IP attribution
-    for (let b = 1; b <= 8; b++) {
+    // Verify all 12 3D Curved Design Showcase Boxes (337 designs), intro "BY OUR TEAM" & IP notice removed
+    for (let b = 1; b <= 12; b++) {
       await expect(page.getByTestId(`design-showcase-box-${b}`)).toBeVisible();
     }
-    await expect(page.getByTestId("showcase-box-1-eyebrow")).toHaveText(
-      "BY OUR TEAM"
-    );
-    await expect(page.getByTestId("showcase-box-1-heading")).toHaveText(
-      "From social media designs to full brand identities, explore the work of our team."
-    );
-    await expect(page.getByTestId("omar-ip-attribution")).toHaveText(
-      "All Creative Works Featured Are the Intellectual Property of Omar Abdelrahim."
-    );
-    await expect(page.getByTestId("showcase-box-2-heading")).toHaveText(
-      "Beauty, perfume, dental, and health: see how our team brings each brand to life."
-    );
-    await expect(page.getByTestId("showcase-box-3-heading")).toHaveText(
-      "From restaurants to cafes, explore the designs our team made to make every dish stand out."
-    );
-    await expect(page.getByTestId("showcase-box-4-heading")).toHaveText(
-      "Motivation starts with the first look. See how our team designs for fitness."
-    );
-    await expect(page.getByTestId("showcase-box-5-heading")).toHaveText(
-      "Designs that inspire learning and earn trust for every academy."
-    );
-    await expect(page.getByTestId("showcase-box-6-heading")).toHaveText(
-      "Bold apparel campaigns crafted to turn style into statement."
-    );
-    await expect(page.getByTestId("showcase-box-7-heading")).toHaveText(
-      "High-impact automotive visuals engineered for speed and presence."
-    );
-    await expect(page.getByTestId("showcase-box-8-heading")).toHaveText(
-      "Refined real estate creatives built to elevate trust and lifestyle."
-    );
+    await expect(page.locator('[data-testid^="showcase-mode-"]')).toHaveCount(0);
+    await expect(page.getByTestId("showcase-box-1-eyebrow")).toHaveCount(0);
+    await expect(page.getByTestId("omar-ip-attribution")).toHaveCount(0);
     const showcaseCards = page.locator('[data-testid^="showcase-card-"]');
-    await expect(showcaseCards).toHaveCount(53);
+    await expect(showcaseCards).toHaveCount(337);
     await page.getByTestId("showcase-next-1").click();
 
     // Requirement 12: Old duplicate static client sections (Dr. Mohamed Ismail Dental Clinics, etc.) removed
@@ -423,7 +395,7 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
       page.getByTestId("design-client-section-dr-mohamed-ismail-dental-clinics")
     ).toHaveCount(0);
 
-    // Deterministically load & verify all 53 interactive showcase design images with naturalWidth > 0
+    // Deterministically load & verify all 337 interactive showcase design images with naturalWidth > 0
     const imgAudit = await page.evaluate(async () => {
       const imgs = Array.from(
         document.querySelectorAll('[data-testid^="showcase-card-"] img')
@@ -449,7 +421,7 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
         naturalHeight: img.naturalHeight,
       }));
     });
-    expect(imgAudit.length).toBe(53);
+    expect(imgAudit.length).toBe(337);
     for (const item of imgAudit) {
       expect(item.src).toMatch(/^\/portfolio\/designs\/.+\.webp$/);
       expect(
@@ -467,7 +439,7 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
     });
 
     // Test Lightbox open & close on active card of Box 1
-    await page.getByTestId("showcase-card-design-coverflow-1").click();
+    await page.getByTestId("showcase-card-drive-apparel-2").click();
     await expect(page.getByTestId("media-lightbox")).toBeVisible();
     await page.getByTestId("lightbox-close-button").click();
     await expect(page.getByTestId("media-lightbox")).toBeHidden();
