@@ -5,22 +5,24 @@ import { isValidLocale } from "@/data/content";
 import { buildPageMetadata } from "@/lib/seo";
 import { ServicesPage } from "@/components/ServicesPage";
 
-export function generateMetadata({
+export async function generateMetadata({
   params,
 }: {
-  params: { lang: string };
-}): Metadata {
-  return buildPageMetadata(params.lang, "services", "services");
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang } = await params;
+  return buildPageMetadata(lang, "services", "services");
 }
 
-export default function ServicesRoute({
+export default async function ServicesRoute({
   params,
 }: {
-  params: { lang: string };
+  params: Promise<{ lang: string }>;
 }) {
-  if (!isValidLocale(params.lang)) {
+  const { lang } = await params;
+  if (!isValidLocale(lang)) {
     notFound();
   }
-  return <ServicesPage lang={params.lang} />;
+  return <ServicesPage lang={lang} />;
 }
 

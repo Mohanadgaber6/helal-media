@@ -122,9 +122,9 @@ describe("Helal Media Production — Canonical Data & Bilingual Integrity", () =
     expect(totalDesignAssets).toBe(24);
     expect(DESIGN_SHOWCASE_BOXES).toHaveLength(12);
     expect(DESIGN_SHOWCASE_BOXES.map((b) => b.assetIds.length)).toEqual([
-      8, 20, 52, 32, 35, 27, 89, 10, 36, 12, 10, 6,
+      27, 32, 52, 89, 8, 35, 35, 6, 12, 10, 20, 10,
     ]);
-    expect(TOTAL_SHOWCASE_DESIGN_COUNT).toBe(337);
+    expect(TOTAL_SHOWCASE_DESIGN_COUNT).toBe(336);
     expect(MEDIA_MANIFEST.designs).toHaveLength(422);
     expect(MEDIA_MANIFEST.summary.designImagesVerified).toBe(422);
     expect(MEDIA_MANIFEST.summary.designImagesBlocked).toBe(0);
@@ -211,9 +211,9 @@ describe("Helal Media Production — Canonical Data & Bilingual Integrity", () =
       (acc, g) => acc + g.assetIds.length,
       0
     );
-    expect(totalIndustryVideoAssets).toBe(27);
-    expect(MEDIA_MANIFEST.videos).toHaveLength(28);
-    expect(MEDIA_MANIFEST.summary.videosVerified).toBe(28);
+    expect(totalIndustryVideoAssets).toBe(29);
+    expect(MEDIA_MANIFEST.videos).toHaveLength(32);
+    expect(MEDIA_MANIFEST.summary.videosVerified).toBe(32);
     expect(MEDIA_MANIFEST.summary.videosBlocked).toBe(0);
     for (const video of MEDIA_MANIFEST.videos) {
       expect(video.status).toBe("verified");
@@ -257,11 +257,11 @@ describe("Helal Media Production — Canonical Data & Bilingual Integrity", () =
     expect(
       `${SITE_COPY.en.contactPage.heroPrefix}${SITE_COPY.en.contactPage.heroAccent}${SITE_COPY.en.contactPage.heroSuffix}`
     ).toBe("Marketing has no catalog. We’ll write your brand’s");
-    expect(SITE_COPY.en.contactPage.form.successMessage).toBe(
-      "Got it! Helal Media will be in touch soon"
+    expect(SITE_COPY.en.contactPage.form.whatsappReadyMessage).toBe(
+      "WhatsApp is ready. Please click Send to submit your inquiry."
     );
-    expect(SITE_COPY.ar.contactPage.form.successMessage).toBe(
-      "وصلتنا رسالتك! هلال ميديا هتتواصل معاك قريبًا."
+    expect(SITE_COPY.ar.contactPage.form.whatsappReadyMessage).toBe(
+      "واتساب جاهز الآن. يُرجى الضغط على إرسال داخل واتساب لإتمام إرسال استفسارك."
     );
   });
 
@@ -386,7 +386,7 @@ describe("Helal Media Production — Canonical Data & Bilingual Integrity", () =
     }
 
     // 4. Verify all media manifest localPath and posterPath values point exclusively to local public/ paths
-    expect(MEDIA_MANIFEST.summary.totalAssets).toBe(474);
+    expect(MEDIA_MANIFEST.summary.totalAssets).toBe(478);
     expect(BUSINESS_CONFIG.officialSlogan.ar).toBe("التسويق ملوش كتالوج");
     expect(SITE_COPY.en.footer.tagline).toBe("التسويق ملوش كتالوج");
     expect(SITE_COPY.ar.footer.tagline).toBe("التسويق ملوش كتالوج");

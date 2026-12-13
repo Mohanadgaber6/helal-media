@@ -85,6 +85,9 @@ export function MediaLightbox({
           <img
             src={current.localPath}
             alt={`${clientName} — Design ${currentIndex + 1}`}
+            width={current.width || 1080}
+            height={current.height || 1080}
+            decoding="async"
             className="max-h-[76vh] max-w-full w-auto h-auto object-contain rounded-xl border border-white/10 shadow-2xl"
           />
         ) : (

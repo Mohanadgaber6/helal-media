@@ -15,18 +15,19 @@ export function generateStaticParams() {
   return SUPPORTED_LOCALES.map((lang) => ({ lang }));
 }
 
-export default function LocaleLayout({
+export default async function LocaleLayout({
   children,
   params,
 }: {
   children: React.ReactNode;
-  params: { lang: string };
+  params: Promise<{ lang: string }>;
 }) {
-  if (!isValidLocale(params.lang)) {
+  const { lang: rawLang } = await params;
+  if (!isValidLocale(rawLang)) {
     notFound();
   }
 
-  const lang: Locale = params.lang;
+  const lang: Locale = rawLang;
   const dir = lang === "ar" ? "rtl" : "ltr";
 
   return (

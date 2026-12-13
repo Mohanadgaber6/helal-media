@@ -5,22 +5,24 @@ import { isValidLocale } from "@/data/content";
 import { buildPageMetadata } from "@/lib/seo";
 import { DesignClientShowcase } from "@/components/DesignClientShowcase";
 
-export function generateMetadata({
+export async function generateMetadata({
   params,
 }: {
-  params: { lang: string };
-}): Metadata {
-  return buildPageMetadata(params.lang, "designs", "work/designs");
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang } = await params;
+  return buildPageMetadata(lang, "designs", "work/designs");
 }
 
-export default function DesignsRoute({
+export default async function DesignsRoute({
   params,
 }: {
-  params: { lang: string };
+  params: Promise<{ lang: string }>;
 }) {
-  if (!isValidLocale(params.lang)) {
+  const { lang } = await params;
+  if (!isValidLocale(lang)) {
     notFound();
   }
-  return <DesignClientShowcase lang={params.lang} />;
+  return <DesignClientShowcase lang={lang} />;
 }
 

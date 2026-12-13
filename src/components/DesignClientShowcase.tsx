@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useCallback, useEffect } from "react";
+import React, { useState, useCallback, useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 import {
   DesignShowcaseBox,
@@ -9,10 +9,15 @@ import {
 } from "@/data/types";
 import { DESIGN_SHOWCASE_BOXES, getCopy } from "@/data/content";
 import { getMediaAssetsByIds } from "@/data/media";
+import dynamic from "next/dynamic";
 import { CollectionHero } from "./CollectionHero";
-import { MediaLightbox } from "./MediaLightbox";
 import { FinalCTA } from "./FinalCTA";
 import { PortfolioGalleryStage } from "./PortfolioGalleryStage";
+
+const MediaLightbox = dynamic(
+  () => import("./MediaLightbox").then((m) => m.MediaLightbox),
+  { ssr: false }
+);
 
 export function DesignClientShowcase({ lang }: { lang: Locale }) {
   const copy = getCopy(lang);
@@ -74,7 +79,7 @@ export function DesignClientShowcase({ lang }: { lang: Locale }) {
               boxIndex={boxIdx}
               assets={boxAssets}
               lang={lang}
-              highlightedDesignId={boxIdx === 0 ? highlightedDesignId : null}
+              highlightedDesignId={highlightedDesignId}
               onOpenLightbox={(index) =>
                 setLightboxState({
                   title: box.title[lang],
@@ -146,16 +151,64 @@ function InteractiveDesignBox({
   const prefersReducedMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
   const [isInteracting, setIsInteracting] = useState(false);
+  const [isStageMounted, setIsStageMounted] = useState(boxIndex < 2);
+  const sectionRef = useRef<HTMLElement | null>(null);
   const total = assets.length || 1;
   const isAr = lang === "ar";
+  const boxHash = `#showcase-box-${boxIndex + 1}`;
 
   useEffect(() => {
     if (!highlightedDesignId) return;
     const matchIdx = assets.findIndex((a) => a.id === highlightedDesignId);
     if (matchIdx >= 0) {
+      setIsStageMounted(true);
       setActiveIndex(matchIdx);
     }
   }, [highlightedDesignId, assets]);
+
+  useEffect(() => {
+    if (isStageMounted || typeof window === "undefined") return;
+
+    const checkHash = () => {
+      if (window.location.hash === boxHash) {
+        setIsStageMounted(true);
+      }
+    };
+
+    checkHash();
+    window.addEventListener("hashchange", checkHash);
+
+    if (typeof IntersectionObserver === "undefined") {
+      setIsStageMounted(true);
+      return () => {
+        window.removeEventListener("hashchange", checkHash);
+      };
+    }
+
+    const el = sectionRef.current;
+    if (!el) {
+      return () => {
+        window.removeEventListener("hashchange", checkHash);
+      };
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setIsStageMounted(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "600px 0px" }
+    );
+
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("hashchange", checkHash);
+    };
+  }, [isStageMounted, boxHash]);
 
   const goPrev = useCallback(() => {
     setActiveIndex((prev) => (prev - 1 + total) % total);
@@ -198,6 +251,7 @@ function InteractiveDesignBox({
 
   return (
     <section
+      ref={sectionRef}
       id={`showcase-box-${boxIndex + 1}`}
       dir={isAr ? "rtl" : "ltr"}
       tabIndex={0}
@@ -209,7 +263,7 @@ function InteractiveDesignBox({
       aria-roledescription="carousel"
       aria-label={box.title[lang]}
       data-testid={`design-showcase-box-${boxIndex + 1}`}
-      className="relative overflow-hidden rounded-[28px] border border-brandPurple/25 bg-[#090612] px-4 py-12 sm:px-8 sm:py-16 lg:px-12 shadow-[0_24px_80px_rgba(0,0,0,0.75)] focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
+      className="relative overflow-x-clip rounded-[28px] border border-brandPurple/25 bg-[#090612] px-4 py-12 sm:px-8 sm:py-16 lg:px-12 shadow-[0_24px_80px_rgba(0,0,0,0.75)] focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
     >
       {/* Top & Center Ambient Studio Glow */}
       <div
@@ -232,24 +286,32 @@ function InteractiveDesignBox({
         </h2>
       </div>
 
-      {/* 3D Curved Gallery Only */}
-      <PortfolioGalleryStage
-        assets={assets}
-        variant="arc-3d"
-        lang={lang}
-        title={box.title[lang]}
-        categoryLabel={categoryLabel}
-        activeIndex={activeIndex}
-        onActiveIndexChange={(idx) => {
-          setIsInteracting(true);
-          setActiveIndex(idx);
-        }}
-        onOpenPreview={(idx) => onOpenLightbox(idx)}
-        cardTestIdPrefix="showcase-card"
-        controlsTestIdPrefix="showcase"
-        boxNumber={boxIndex + 1}
-        eagerCount={boxIndex === 0 ? 4 : 2}
-      />
+      {/* 3D Curved Gallery Only (Lazy-Mounted Below the Fold) */}
+      {isStageMounted ? (
+        <PortfolioGalleryStage
+          assets={assets}
+          variant="arc-3d"
+          lang={lang}
+          title={box.title[lang]}
+          categoryLabel={categoryLabel}
+          activeIndex={activeIndex}
+          onActiveIndexChange={(idx) => {
+            setIsInteracting(true);
+            setActiveIndex(idx);
+          }}
+          onOpenPreview={(idx) => onOpenLightbox(idx)}
+          cardTestIdPrefix="showcase-card"
+          controlsTestIdPrefix="showcase"
+          boxNumber={boxIndex + 1}
+          eagerCount={boxIndex === 0 ? 4 : 2}
+        />
+      ) : (
+        <div
+          aria-hidden="true"
+          data-testid={`design-showcase-placeholder-${boxIndex + 1}`}
+          className="relative z-10 w-full h-[466px] sm:h-[598px] lg:h-[658px]"
+        />
+      )}
     </section>
   );
 }

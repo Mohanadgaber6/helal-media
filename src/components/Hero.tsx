@@ -4,7 +4,6 @@ import React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { Locale } from "@/data/types";
 import { getCopy } from "@/data/content";
-import { getMediaAssetById } from "@/data/media";
 import { FloatingBackground } from "./FloatingBackground";
 
 export function Hero({ lang }: { lang: Locale }) {
@@ -12,45 +11,49 @@ export function Hero({ lang }: { lang: Locale }) {
   const prefersReducedMotion = useReducedMotion();
   const isAr = lang === "ar";
   const easePremium: [number, number, number, number] = [0.16, 1, 0.3, 1];
-  const campaignAsset = getMediaAssetById("design-latest-1");
-  const heroImageSrc =
-    campaignAsset?.localPath ||
-    "/portfolio/designs/latest-work/latest-work-01.webp";
+  const heroImageSrc = "/portfolio/designs/latest-work/latest-work-01.webp";
 
   return (
     <section
       data-testid="hero-section"
       className="relative overflow-hidden border-b border-white/[0.08] bg-obsidian pb-20 sm:pb-28 lg:pb-32"
     >
-      {/* Full-Width Cinematic Campaign Image (Unframed, Edge-to-Edge, No Overlay Text) */}
-      <motion.div
-        initial={prefersReducedMotion ? false : { opacity: 0 }}
-        animate={prefersReducedMotion ? undefined : { opacity: 1 }}
-        transition={{ duration: 0.75, ease: easePremium }}
-        className="relative w-full overflow-hidden bg-obsidian"
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={heroImageSrc}
-          alt={
-            isAr
-              ? "حملة هلال ميديا الإبداعية — 4 مشتبه فيهم"
-              : "HELAL Media Creative Campaign"
-          }
-          data-testid="hero-campaign-image"
-          width={campaignAsset?.width || 1600}
-          height={campaignAsset?.height || 711}
-          loading="eager"
-          decoding="sync"
-          fetchPriority="high"
-          className="block w-full h-auto max-h-[82vh] object-cover object-center select-none"
-        />
+      {/* Full-Width Cinematic Campaign Image (Unframed, Edge-to-Edge, Immediate LCP Paint) */}
+      <div className="relative w-full overflow-hidden bg-[#090612]">
+        <picture>
+          <source
+            type="image/avif"
+            srcSet="/portfolio/designs/latest-work/latest-work-01-800w.avif 800w, /portfolio/designs/latest-work/latest-work-01-1600w.avif 1600w"
+            sizes="100vw"
+          />
+          <source
+            type="image/webp"
+            srcSet="/portfolio/designs/latest-work/latest-work-01-800w.webp 800w, /portfolio/designs/latest-work/latest-work-01.webp 1600w"
+            sizes="100vw"
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={heroImageSrc}
+            alt={
+              isAr
+                ? "حملة هلال ميديا الإبداعية — 4 مشتبه فيهم"
+                : "HELAL Media Creative Campaign"
+            }
+            data-testid="hero-campaign-image"
+            width={1600}
+            height={711}
+            loading="eager"
+            decoding="sync"
+            fetchPriority="high"
+            className="block w-full h-auto max-h-[82vh] object-cover object-center select-none"
+          />
+        </picture>
         {/* Subtle Bottom Gradient Fade Blending Seamlessly into Dark Background */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 h-24 sm:h-36 lg:h-44 bg-gradient-to-b from-transparent via-obsidian/65 to-obsidian"
         />
-      </motion.div>
+      </div>
 
       {/* Subtle Ambient Glow & Floating Background Elements for Editorial Section Below */}
       <div

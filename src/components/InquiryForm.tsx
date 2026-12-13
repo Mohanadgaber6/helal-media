@@ -4,12 +4,59 @@ import React, { useState } from "react";
 import { Locale } from "@/data/types";
 import { CONTACT_DROPDOWN_SERVICES, getCopy } from "@/data/content";
 
+const WHATSAPP_BUSINESS_NUMBER = "201055515576";
+
+function buildWhatsAppMessage({
+  lang,
+  name,
+  phone,
+  email,
+  serviceLabel,
+  project,
+}: {
+  lang: Locale;
+  name: string;
+  phone: string;
+  email: string;
+  serviceLabel: string;
+  project: string;
+}): string {
+  if (lang === "ar") {
+    const lines = [
+      "مرحبًا هلال ميديا،",
+      "أرغب في إرسال استفسار جديد:",
+      "",
+      `الاسم: ${name}`,
+      ...(phone ? [`رقم الهاتف: ${phone}`] : []),
+      `البريد الإلكتروني: ${email}`,
+      ...(serviceLabel ? [`الخدمة / الموضوع: ${serviceLabel}`] : []),
+      "الرسالة:",
+      project,
+    ];
+    return lines.join("\n");
+  }
+
+  const lines = [
+    "Hello Helal Media,",
+    "I would like to submit an inquiry:",
+    "",
+    `Name: ${name}`,
+    ...(phone ? [`Phone: ${phone}`] : []),
+    `Email: ${email}`,
+    ...(serviceLabel ? [`Subject / Service: ${serviceLabel}`] : []),
+    "Message:",
+    project,
+  ];
+  return lines.join("\n");
+}
+
 export function InquiryForm({ lang }: { lang: Locale }) {
   const copy = getCopy(lang);
   const f = copy.contactPage.form;
 
-  // Four visible fields
+  // Form fields
   const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [service, setService] = useState("");
   const [project, setProject] = useState("");
@@ -18,10 +65,9 @@ export function InquiryForm({ lang }: { lang: Locale }) {
   const [honeypot, setHoneypot] = useState("");
 
   // Submission states
-  const [status, setStatus] = useState<
-    "idle" | "submitting" | "success" | "error"
-  >("idle");
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [status, setStatus] = useState<"idle" | "whatsapp_ready">("idle");
+  const [whatsappUrl, setWhatsappUrl] = useState<string>("");
+  const [popupBlocked, setPopupBlocked] = useState<boolean>(false);
   const [fieldErrors, setFieldErrors] = useState<{
     name?: string;
     email?: string;
@@ -44,59 +90,52 @@ export function InquiryForm({ lang }: { lang: Locale }) {
     return Object.keys(errs).length === 0;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMessage(null);
 
     if (!validateClient()) {
       return;
     }
 
-    setStatus("submitting");
+    // Ignore automated bot submissions silently
+    if (honeypot.trim().length > 0) {
+      return;
+    }
 
+    const selectedServiceObj = CONTACT_DROPDOWN_SERVICES.find(
+      (srv) => srv.title.en === service
+    );
+    const serviceDisplay = selectedServiceObj
+      ? selectedServiceObj.title[lang]
+      : service.trim();
+
+    const formattedMessage = buildWhatsAppMessage({
+      lang,
+      name: name.trim(),
+      phone: phone.trim(),
+      email: email.trim(),
+      serviceLabel: serviceDisplay,
+      project: project.trim(),
+    });
+
+    const targetUrl = `https://wa.me/${WHATSAPP_BUSINESS_NUMBER}?text=${encodeURIComponent(
+      formattedMessage
+    )}`;
+
+    setWhatsappUrl(targetUrl);
+
+    let wasBlocked = false;
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name: name.trim(),
-          email: email.trim(),
-          service: service.trim(),
-          project: project.trim(),
-          lang,
-          company_website: honeypot,
-        }),
-      });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (res.ok && data?.ok === true && data?.delivered === true) {
-        setStatus("success");
-        setName("");
-        setEmail("");
-        setService("");
-        setProject("");
-        setFieldErrors({});
-        return;
-      }
-
-      // Preserve visitor input on any failure!
-      setStatus("error");
-      if (res.status === 429 || data?.code === "RATE_LIMITED") {
-        setErrorMessage(f.errors.rateLimited);
-      } else if (res.status === 503 || data?.code === "TRANSPORT_UNCONFIGURED") {
-        setErrorMessage(f.errors.unconfigured);
-      } else if (data?.error) {
-        setErrorMessage(data.error);
-      } else {
-        setErrorMessage(f.errors.network);
+      const opened = window.open(targetUrl, "_blank", "noopener,noreferrer");
+      if (!opened || opened.closed || typeof opened.closed === "undefined") {
+        wasBlocked = true;
       }
     } catch {
-      setStatus("error");
-      setErrorMessage(f.errors.network);
+      wasBlocked = true;
     }
+
+    setPopupBlocked(wasBlocked);
+    setStatus("whatsapp_ready");
   };
 
   return (
@@ -104,35 +143,50 @@ export function InquiryForm({ lang }: { lang: Locale }) {
       data-testid="inquiry-form-container"
       className="rounded-3xl border border-white/12 bg-gradient-to-b from-slateStudio to-carbon p-7 sm:p-10 lg:p-12 shadow-2xl"
     >
-      {status === "success" ? (
+      {status === "whatsapp_ready" ? (
         <div
           role="status"
           aria-live="polite"
-          data-testid="contact-form-success"
+          data-testid="contact-form-whatsapp-ready"
           className="flex min-h-[420px] flex-col items-center justify-center text-center space-y-6 py-12"
         >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-gradient text-2xl text-alabaster shadow-brandGlow">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#25D366]/20 border border-[#25D366]/50 text-2xl text-[#25D366] shadow-[0_0_28px_rgba(37,211,102,0.22)]">
             ✓
           </div>
           <h2
-            className={`font-bold text-alabaster ${
+            className={`font-bold text-alabaster max-w-lg ${
               lang === "ar"
-                ? "font-arabic text-2xl sm:text-3xl"
+                ? "font-arabic text-2xl sm:text-3xl leading-relaxed"
                 : "font-display text-2xl sm:text-3xl"
             }`}
           >
-            {f.successMessage}
+            {f.whatsappReadyMessage}
           </h2>
-          <button
-            type="button"
-            onClick={() => {
-              setStatus("idle");
-              setErrorMessage(null);
-            }}
-            className="mt-4 rounded-full border border-white/20 bg-white/5 px-6 py-2.5 text-xs font-semibold uppercase tracking-widest text-alabaster transition hover:border-brandBlue hover:text-brandBlue"
-          >
-            {f.sendAnother}
-          </button>
+          <p className="max-w-md text-sm leading-relaxed text-pewter">
+            {popupBlocked ? f.whatsappPopupBlockedNote : f.whatsappFallbackNote}
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+            <a
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-testid="whatsapp-fallback-link"
+              className="inline-flex items-center justify-center gap-2.5 rounded-full bg-brand-gradient px-7 py-3.5 text-sm font-bold text-alabaster shadow-brandGlow transition-all duration-200 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
+            >
+              <span>{f.openWhatsappButton}</span>
+              <span aria-hidden="true">{lang === "ar" ? "←" : "→"}</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => {
+                setStatus("idle");
+                setPopupBlocked(false);
+              }}
+              className="rounded-full border border-white/20 bg-white/5 px-6 py-3.5 text-xs font-semibold uppercase tracking-widest text-alabaster transition hover:border-brandBlue hover:text-brandBlue"
+            >
+              {f.sendAnother}
+            </button>
+          </div>
         </div>
       ) : (
         <form
@@ -180,7 +234,29 @@ export function InquiryForm({ lang }: { lang: Locale }) {
             )}
           </div>
 
-          {/* Field 2: Email address (Required) */}
+          {/* Field 2: Phone number (Optional) */}
+          <div>
+            <label
+              htmlFor="contact-phone"
+              className="block text-sm font-semibold text-alabaster mb-2"
+            >
+              {f.phoneLabel}
+            </label>
+            <input
+              id="contact-phone"
+              name="phone"
+              type="tel"
+              dir="ltr"
+              autoComplete="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder={f.phonePlaceholder}
+              data-testid="input-phone"
+              className="w-full rounded-xl border border-white/15 bg-obsidian px-4 py-3.5 text-base text-alabaster placeholder:text-pewter/50 transition focus:border-brandBlue focus:outline-none focus:ring-2 focus:ring-brandPurple/40 text-start"
+            />
+          </div>
+
+          {/* Field 3: Email address (Required) */}
           <div>
             <label
               htmlFor="contact-email"
@@ -330,28 +406,13 @@ export function InquiryForm({ lang }: { lang: Locale }) {
             />
           </div>
 
-          {/* Server / Configuration Error Banner (Preserves visitor input) */}
-          {status === "error" && errorMessage && (
-            <div
-              role="alert"
-              aria-live="assertive"
-              data-testid="contact-form-error"
-              className="rounded-2xl border border-brandOrange/45 bg-brandOrange/10 p-4 text-sm leading-relaxed text-alabaster"
-            >
-              <p>{errorMessage}</p>
-            </div>
-          )}
-
           {/* Submit Button */}
           <button
             type="submit"
-            disabled={status === "submitting"}
             data-testid="contact-submit-button"
-            className="inline-flex w-full items-center justify-center gap-3 rounded-full bg-brand-gradient px-8 py-4 text-base font-bold text-alabaster shadow-brandGlow transition-all duration-200 hover:brightness-110 disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue focus-visible:ring-offset-2 focus-visible:ring-offset-obsidian"
+            className="inline-flex w-full items-center justify-center gap-3 rounded-full bg-brand-gradient px-8 py-4 text-base font-bold text-alabaster shadow-brandGlow transition-all duration-200 hover:brightness-110 focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue focus-visible:ring-offset-2 focus-visible:ring-offset-obsidian"
           >
-            <span>
-              {status === "submitting" ? f.submittingButton : f.submitButton}
-            </span>
+            <span>{f.submitButton}</span>
             <span aria-hidden="true">{lang === "ar" ? "←" : "→"}</span>
           </button>
         </form>

@@ -6,23 +6,24 @@ import { buildPageMetadata } from "@/lib/seo";
 import { ContactDetails } from "@/components/ContactDetails";
 import { InquiryForm } from "@/components/InquiryForm";
 
-export function generateMetadata({
+export async function generateMetadata({
   params,
 }: {
-  params: { lang: string };
-}): Metadata {
-  return buildPageMetadata(params.lang, "contact", "contact");
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang } = await params;
+  return buildPageMetadata(lang, "contact", "contact");
 }
 
-export default function ContactRoute({
+export default async function ContactRoute({
   params,
 }: {
-  params: { lang: string };
+  params: Promise<{ lang: string }>;
 }) {
-  if (!isValidLocale(params.lang)) {
+  const { lang } = await params;
+  if (!isValidLocale(lang)) {
     notFound();
   }
-  const lang = params.lang;
   const copy = getCopy(lang);
 
   return (

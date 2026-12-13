@@ -30,6 +30,33 @@ interface PortfolioGalleryStageProps {
   ) => React.ReactNode;
 }
 
+function getResponsiveImageAttrs(
+  asset: Pick<MediaAssetRecord, "localPath" | "width" | "height">,
+  sizes: string
+) {
+  const localPath = asset.localPath;
+  const src = localPath || "/brand/helal-symbol.svg";
+  if (
+    localPath &&
+    localPath.startsWith("/portfolio/designs/drive-") &&
+    localPath.endsWith(".webp")
+  ) {
+    const thumb480 = localPath.replace(/\.webp$/, "-480w.webp");
+    const thumb540 = localPath.replace(/\.webp$/, "-540w.webp");
+    const isTallPortrait =
+      Boolean(asset.width && asset.height) &&
+      (asset.height as number) / (asset.width as number) > 1.3;
+    const thumb480Width = isTallPortrait ? 338 : 480;
+    const fullWidth = asset.width || 1200;
+    return {
+      src: thumb480,
+      srcSet: `${thumb480} ${thumb480Width}w, ${thumb540} 540w, ${localPath} ${fullWidth}w`,
+      sizes,
+    };
+  }
+  return { src };
+}
+
 function getAssetTitle(
   asset: MediaAssetRecord,
   idx: number,
@@ -66,8 +93,13 @@ export function PortfolioGalleryStage({
   const total = assets.length || 1;
   const pointerStartX = useRef<number | null>(null);
   const pointerTypeRef = useRef<string>("mouse");
+  const didDragRef = useRef<boolean>(false);
+  const stageRootRef = useRef<HTMLDivElement | null>(null);
 
   const [isMobile, setIsMobile] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [dragOffsetPx, setDragOffsetPx] = useState(0);
+  const [isDragging, setIsDragging] = useState(false);
   const [hoveredFanIdx, setHoveredFanIdx] = useState<number | null>(null);
   const [focusedIdx, setFocusedIdx] = useState<number | null>(null);
   const [flippedMap, setFlippedMap] = useState<Record<string, boolean>>({});
@@ -84,6 +116,8 @@ export function PortfolioGalleryStage({
     setHoveredFanIdx(null);
     setFocusedIdx(null);
     setFlippedMap({});
+    setDragOffsetPx(0);
+    setIsDragging(false);
   }, [variant]);
 
   const goPrev = () => {
@@ -94,20 +128,86 @@ export function PortfolioGalleryStage({
     onActiveIndexChange((activeIndex + 1) % total);
   };
 
-  const handlePointerDown = (e: React.PointerEvent) => {
-    pointerStartX.current = e.clientX;
+  const activeIndexRef = useRef(activeIndex);
+  activeIndexRef.current = activeIndex;
+  const totalRef = useRef(total);
+  totalRef.current = total;
+  const onActiveIndexChangeRef = useRef(onActiveIndexChange);
+  onActiveIndexChangeRef.current = onActiveIndexChange;
+
+  const dragCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (dragCleanupRef.current) dragCleanupRef.current();
+    };
+  }, []);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    const target = e.target as HTMLElement | null;
+    if (target?.closest("button, a")) return;
+
+    if (dragCleanupRef.current) {
+      dragCleanupRef.current();
+      dragCleanupRef.current = null;
+    }
+
+    const startX = e.clientX;
+    pointerStartX.current = startX;
     pointerTypeRef.current = e.pointerType || "mouse";
+    didDragRef.current = false;
+    setIsDragging(true);
+    setDragOffsetPx(0);
+
+    const onMove = (ev: PointerEvent) => {
+      const dx = ev.clientX - startX;
+      if (Math.abs(dx) > 8) {
+        didDragRef.current = true;
+      }
+      const clamped = Math.max(-140, Math.min(140, dx * 0.65));
+      setDragOffsetPx(clamped);
+    };
+
+    const onEnd = (ev: PointerEvent | null) => {
+      if (dragCleanupRef.current) {
+        dragCleanupRef.current();
+        dragCleanupRef.current = null;
+      }
+      const dx = ev ? ev.clientX - startX : 0;
+      pointerStartX.current = null;
+      setIsDragging(false);
+      setDragOffsetPx(0);
+      if (Math.abs(dx) > 36) {
+        didDragRef.current = true;
+        const t = totalRef.current;
+        const curr = activeIndexRef.current;
+        onActiveIndexChangeRef.current(
+          dx < 0 ? (curr + 1) % t : (curr - 1 + t) % t
+        );
+      }
+      window.setTimeout(() => {
+        didDragRef.current = false;
+      }, 80);
+    };
+
+    const onUp = (ev: PointerEvent) => onEnd(ev);
+    const onCancel = () => onEnd(null);
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onCancel);
+
+    dragCleanupRef.current = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+    };
   };
 
-  const handlePointerUp = (e: React.PointerEvent) => {
-    if (pointerStartX.current === null) return;
-    const dx = e.clientX - pointerStartX.current;
-    pointerStartX.current = null;
-    if (Math.abs(dx) > 40) {
-      if (dx < 0) goNext();
-      else goPrev();
-    }
-  };
+  const handlePointerMove = () => {};
+  const handlePointerUp = () => {};
+  const handlePointerCancel = () => {};
 
   const getSignedOffset = (idx: number) => {
     let diff = idx - activeIndex;
@@ -121,53 +221,66 @@ export function PortfolioGalleryStage({
     setFlippedMap((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const expandLabel = isAr ? "تكبير ⤢" : "Preview ⤢";
+  const expandLabel = isAr ? "معاينة ⤢" : "Preview ⤢";
   const dragHint = isAr
-    ? "اسحب أو مرّر أو استخدم الأسهم للاستكشاف"
+    ? "اسحب بالماوس أو مرّر بإصبعك للتنقل"
     : "DRAG OR SWIPE TO EXPLORE";
 
-  const transitionClass = prefersReducedMotion
-    ? "transition-none"
-    : "transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]";
+  const transitionClass =
+    prefersReducedMotion || isDragging
+      ? "transition-none"
+      : "transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]";
 
   // =========================================================================
-  // 1. 3D CURVED GALLERY (Concave Cylindrical Arc — Reference Frames 01-03)
+  // 1. 3D CURVED GALLERY (Prominent Center + Partially Visible Neighbors)
   // =========================================================================
   const renderCurvedGallery = () => {
-    const stepX = isMobile ? 168 : 235;
-    const stepAngle = isMobile ? 15 : 14;
-    const depthCurve = isMobile ? 42 : 70;
+    const stepX = isMobile ? 215 : 330;
+    const stepAngle = isMobile ? 14 : 13;
+    const depthCurve = isMobile ? 38 : 64;
 
     return (
       <div
         dir="ltr"
         onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-        style={{ perspective: "1300px" }}
-        className="relative z-10 mx-auto h-[290px] sm:h-[380px] lg:h-[420px] w-full max-w-6xl select-none cursor-grab active:cursor-grabbing flex items-center justify-center overflow-hidden"
+        onPointerCancel={handlePointerCancel}
+        style={{ perspective: "1400px" }}
+        className="relative z-10 mx-auto h-[370px] sm:h-[490px] lg:h-[550px] w-full max-w-7xl select-none touch-pan-y cursor-grab active:cursor-grabbing flex items-center justify-center overflow-hidden"
       >
         {/* Soft Panoramic Side Vignettes */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 z-30 w-12 sm:w-24 bg-gradient-to-r from-[#090612] via-[#090612]/65 to-transparent"
+          className="pointer-events-none absolute inset-y-0 left-0 z-30 w-8 sm:w-20 bg-gradient-to-r from-[#090612] via-[#090612]/55 to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 z-30 w-12 sm:w-24 bg-gradient-to-l from-[#090612] via-[#090612]/65 to-transparent"
+          className="pointer-events-none absolute inset-y-0 right-0 z-30 w-8 sm:w-20 bg-gradient-to-l from-[#090612] via-[#090612]/55 to-transparent"
         />
 
         {assets.map((asset, idx) => {
           const offset = getSignedOffset(idx);
           const absOffset = Math.abs(offset);
           const isVisible = absOffset <= 3;
+          if (!isVisible) return null;
 
           const angleDeg = -offset * stepAngle;
           const rad = (Math.abs(offset) * stepAngle * Math.PI) / 180;
-          const translateX = offset * stepX;
-          // Concave arc: center sits deeper, outer wings curve smoothly toward viewer
-          const translateZ = -90 + (1 - Math.cos(rad)) * depthCurve * 3.2;
-          const scale = offset === 0 ? 0.96 : Math.min(1.12, 0.96 + absOffset * 0.045);
-          const imgSrc = asset.localPath || "/brand/helal-symbol.svg";
+          const translateX = offset * stepX + dragOffsetPx;
+          // Prominent central design with curved neighboring depth
+          const translateZ =
+            offset === 0
+              ? 24
+              : -75 + (1 - Math.cos(rad)) * depthCurve * 2.8;
+          const scale =
+            offset === 0
+              ? 1.03
+              : Math.max(0.78, 0.92 - absOffset * 0.04);
+          const imgAttrs = getResponsiveImageAttrs(
+            asset,
+            "(max-width: 640px) 260px, (max-width: 1024px) 350px, 400px"
+          );
           const cardTitle = getAssetTitle(asset, idx, title, isAr);
 
           return (
@@ -176,40 +289,49 @@ export function PortfolioGalleryStage({
               data-testid={`${cardTestIdPrefix}-${asset.id}`}
               data-active={offset === 0 ? "true" : "false"}
               onClick={() => {
+                if (didDragRef.current) return;
                 if (offset === 0) onOpenPreview(idx);
                 else onActiveIndexChange(idx);
               }}
               style={{
                 transform: `translate3d(${translateX}px, 0px, ${translateZ}px) rotateY(${angleDeg}deg) scale(${scale})`,
-                zIndex: 20 - absOffset * 2,
-                opacity: isVisible ? Math.max(0.32, 1 - absOffset * 0.16) : 0,
-                pointerEvents: isVisible ? "auto" : "none",
+                zIndex: offset === 0 ? 28 : 22 - absOffset * 3,
+                opacity: Math.max(0.35, 1 - absOffset * 0.2),
               }}
-              className={`group absolute w-[190px] sm:w-[250px] lg:w-[270px] aspect-[4/5] rounded-2xl overflow-hidden border bg-[#07050E] flex items-center justify-center ${transitionClass} ${
+              className={`group absolute w-[255px] sm:w-[345px] lg:w-[400px] aspect-[4/5] rounded-2xl overflow-hidden border bg-[#0D0A1A] flex items-center justify-center ${transitionClass} ${
                 offset === 0
-                  ? "border-brandBlue/80 shadow-[0_22px_60px_rgba(20,172,243,0.28)]"
+                  ? "border-brandBlue/85 shadow-[0_24px_65px_rgba(20,172,243,0.28)]"
                   : "border-white/15 shadow-[0_14px_35px_rgba(0,0,0,0.65)] hover:border-brandPurple/60"
               }`}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={imgSrc}
+                {...imgAttrs}
                 alt={cardTitle}
                 width={asset.width || 1080}
                 height={asset.height || 1080}
-                loading={absOffset <= 2 && idx < eagerCount ? "eager" : "lazy"}
+                loading={boxNumber === 1 && absOffset <= 1 ? "eager" : "lazy"}
+                decoding="async"
                 draggable={false}
-                className="h-full w-full object-contain object-center p-2 bg-[#07050E]"
+                className="h-full w-full object-contain object-center p-1.5 sm:p-2 bg-[#07050E]"
               />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
-              <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs font-mono text-white">
-                <span className="rounded-full bg-black/70 backdrop-blur-md px-2.5 py-1 border border-white/20">
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+              <div className="absolute bottom-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2 font-mono text-white">
+                <span className="rounded-full bg-black/75 backdrop-blur-md px-2 py-0.5 text-[10px] sm:text-[11px] border border-white/20">
                   {String(idx + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}
                 </span>
                 {offset === 0 && (
-                  <span className="rounded-full bg-brand-gradient px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (didDragRef.current) return;
+                      onOpenPreview(idx);
+                    }}
+                    className="rounded-full bg-brand-gradient px-2.5 py-0.5 sm:px-3 sm:py-1 font-sans text-[10px] sm:text-[11px] font-bold tracking-wide text-white shadow-sm transition-transform duration-200 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
+                  >
                     {expandLabel}
-                  </span>
+                  </button>
                 )}
               </div>
             </div>
@@ -639,110 +761,228 @@ export function PortfolioGalleryStage({
     );
   };
 
+  const handleCloseExpanded = () => {
+    setIsExpanded(false);
+    window.requestAnimationFrame(() => {
+      stageRootRef.current?.scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+        block: "center",
+      });
+    });
+  };
+
+  useEffect(() => {
+    if (!isExpanded) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        handleCloseExpanded();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isExpanded]);
+
+  const showMoreLabel = isAr ? "عرض المزيد" : "Show More";
+  const closeLabel = isAr ? "إغلاق" : "Close";
+
   return (
-    <div className="w-full">
-      {variant === "arc-3d" && renderCurvedGallery()}
-      {variant === "coverflow" && renderCoverflow()}
-      {variant === "fan-stack" && renderFanGallery()}
-      {variant === "focus-carousel" && renderFocusGallery()}
-      {variant === "flip-cards" && renderFlipCards()}
+    <div ref={stageRootRef} className="w-full">
+      {isExpanded ? (
+        <div
+          data-testid={`${controlsTestIdPrefix}-expanded-${boxNumber}`}
+          dir={isAr ? "rtl" : "ltr"}
+          className="relative z-10 mx-auto max-w-4xl"
+        >
+          {/* Sticky Close Bar — Accessible While Scrolling Through Any Category */}
+          <div className="sticky top-20 z-30 mb-6 sm:mb-8 flex items-center justify-between gap-4 rounded-2xl border border-brandBlue/35 bg-[#0C0818]/90 px-4 py-3 backdrop-blur-md shadow-[0_14px_40px_rgba(0,0,0,0.7)]">
+            <div className="flex items-center gap-3 min-w-0">
+              <span className="inline-block truncate rounded-full border border-brandBlue/40 bg-brand-gradient-subtle px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-brandBlue">
+                {categoryLabel}
+              </span>
+              <span className="font-mono text-xs font-semibold text-pewter">
+                {assets.length} {isAr ? "تصميم" : "Designs"}
+              </span>
+            </div>
 
-      {/* Controls Bar: Prev Arrow + Pill/Dot Pagination + Next Arrow + Hint */}
-      <div
-        dir="ltr"
-        className="relative z-10 mt-8 flex flex-col items-center gap-3"
-      >
-        <div className="flex items-center gap-5">
-          <button
-            type="button"
-            onClick={goPrev}
-            aria-label={isAr ? "التصميم السابق" : "Previous design"}
-            data-testid={`${controlsTestIdPrefix}-prev-${boxNumber}`}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-brandPurple/45 bg-brandPurple/20 text-alabaster transition-all duration-200 hover:scale-105 hover:border-brandBlue hover:bg-brandPurple/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-4 w-4"
-              aria-hidden="true"
+            <button
+              type="button"
+              onClick={handleCloseExpanded}
+              aria-label={isAr ? "إغلاق المعرض الموسّع" : "Close expanded gallery"}
+              data-testid={`${controlsTestIdPrefix}-close-expanded-${boxNumber}`}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.08] px-3.5 py-1.5 text-xs font-bold text-alabaster transition-all duration-200 hover:border-brandPink/70 hover:bg-brand-gradient hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
             >
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
-          </button>
-
-          <div className="flex items-center justify-center gap-2">
-            {total <= 14 ? (
-              assets.map((asset, idx) => {
-                const isActive = idx === activeIndex;
-                return (
-                  <button
-                    key={asset.id}
-                    type="button"
-                    onClick={() => onActiveIndexChange(idx)}
-                    aria-label={`${isAr ? "انتقل إلى التصميم" : "Go to design"} ${
-                      idx + 1
-                    }`}
-                    className={`h-2 rounded-full transition-all duration-300 ${
-                      isActive
-                        ? "w-7 bg-brand-gradient shadow-[0_0_10px_rgba(20,172,243,0.6)]"
-                        : "w-2 bg-white/30 hover:bg-white/55"
-                    }`}
-                  />
-                );
-              })
-            ) : (
-              <div className="flex items-center gap-3 rounded-full border border-white/15 bg-white/[0.04] px-4 py-1.5">
-                <span className="font-mono text-xs font-bold text-alabaster">
-                  {String(activeIndex + 1).padStart(2, "0")} /{" "}
-                  {String(total).padStart(2, "0")}
-                </span>
-                <div className="h-1.5 w-24 sm:w-36 overflow-hidden rounded-full bg-white/15">
-                  <div
-                    className="h-full rounded-full bg-brand-gradient transition-all duration-300"
-                    style={{
-                      width: `${Math.round(((activeIndex + 1) / total) * 100)}%`,
-                    }}
-                  />
-                </div>
-              </div>
-            )}
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-4 w-4"
+                aria-hidden="true"
+              >
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+              <span>{closeLabel}</span>
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={goNext}
-            aria-label={isAr ? "التصميم التالي" : "Next design"}
-            data-testid={`${controlsTestIdPrefix}-next-${boxNumber}`}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-brandPurple/45 bg-brandPurple/20 text-alabaster transition-all duration-200 hover:scale-105 hover:border-brandBlue hover:bg-brandPurple/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-4 w-4"
-              aria-hidden="true"
-            >
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </button>
+          {/* Single Vertical Column Displaying ALL Designs in Full Detail */}
+          <div className="flex flex-col items-center gap-6 sm:gap-8">
+            {assets.map((asset, idx) => {
+              const imgAttrs = getResponsiveImageAttrs(
+                asset,
+                "(max-width: 768px) 94vw, 768px"
+              );
+              const cardTitle = getAssetTitle(asset, idx, title, isAr);
+              return (
+                <div
+                  key={asset.id}
+                  data-testid={`${cardTestIdPrefix}-${asset.id}`}
+                  onClick={() => onOpenPreview(idx)}
+                  className="group relative w-full max-w-3xl cursor-pointer overflow-hidden rounded-2xl border border-white/15 bg-[#0D0A1A] shadow-[0_18px_50px_rgba(0,0,0,0.65)] transition-colors duration-300 hover:border-brandBlue/70"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    {...imgAttrs}
+                    alt={cardTitle}
+                    width={asset.width || 1080}
+                    height={asset.height || 1080}
+                    loading={idx < 3 ? "eager" : "lazy"}
+                    decoding="async"
+                    className="block w-full h-auto object-contain bg-[#07050E]"
+                  />
+                  <div className="flex items-center justify-between border-t border-white/10 bg-[#0A0714]/95 px-4 py-2.5 text-xs">
+                    <span className="font-mono text-pewter">
+                      {String(idx + 1).padStart(2, "0")} /{" "}
+                      {String(total).padStart(2, "0")}
+                    </span>
+                    <span className="rounded-full bg-brand-gradient px-3 py-0.5 text-[11px] font-bold text-white shadow-sm">
+                      {expandLabel}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
+      ) : (
+        <>
+          {variant === "arc-3d" && renderCurvedGallery()}
+          {variant === "coverflow" && renderCoverflow()}
+          {variant === "fan-stack" && renderFanGallery()}
+          {variant === "focus-carousel" && renderFocusGallery()}
+          {variant === "flip-cards" && renderFlipCards()}
 
-        <p
-          dir={isAr ? "rtl" : "ltr"}
-          className={`text-[11px] font-medium tracking-[0.12em] uppercase text-pewter/80 ${
-            isAr ? "font-arabic tracking-normal text-xs" : ""
-          }`}
-        >
-          {dragHint}
-        </p>
-      </div>
+          {/* Controls Bar: Prev Arrow + Pill/Dot Pagination + Next Arrow + Show More */}
+          <div
+            dir="ltr"
+            className="relative z-10 mt-8 flex flex-col items-center gap-3"
+          >
+            <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label={isAr ? "التصميم السابق" : "Previous design"}
+                data-testid={`${controlsTestIdPrefix}-prev-${boxNumber}`}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-brandPurple/45 bg-brandPurple/20 text-alabaster transition-all duration-200 hover:scale-105 hover:border-brandBlue hover:bg-brandPurple/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-4 w-4"
+                  aria-hidden="true"
+                >
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+              </button>
+
+              <div className="flex items-center justify-center gap-2">
+                {total <= 14 ? (
+                  assets.map((asset, idx) => {
+                    const isActive = idx === activeIndex;
+                    return (
+                      <button
+                        key={asset.id}
+                        type="button"
+                        onClick={() => onActiveIndexChange(idx)}
+                        aria-label={`${isAr ? "انتقل إلى التصميم" : "Go to design"} ${
+                          idx + 1
+                        }`}
+                        className={`h-2 rounded-full transition-all duration-300 ${
+                          isActive
+                            ? "w-7 bg-brand-gradient shadow-[0_0_10px_rgba(20,172,243,0.6)]"
+                            : "w-2 bg-white/30 hover:bg-white/55"
+                        }`}
+                      />
+                    );
+                  })
+                ) : (
+                  <div className="flex items-center gap-3 rounded-full border border-white/15 bg-white/[0.04] px-4 py-1.5">
+                    <span className="font-mono text-xs font-bold text-alabaster">
+                      {String(activeIndex + 1).padStart(2, "0")} /{" "}
+                      {String(total).padStart(2, "0")}
+                    </span>
+                    <div className="h-1.5 w-24 sm:w-36 overflow-hidden rounded-full bg-white/15">
+                      <div
+                        className="h-full rounded-full bg-brand-gradient transition-all duration-300"
+                        style={{
+                          width: `${Math.round(((activeIndex + 1) / total) * 100)}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label={isAr ? "التصميم التالي" : "Next design"}
+                data-testid={`${controlsTestIdPrefix}-next-${boxNumber}`}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-brandPurple/45 bg-brandPurple/20 text-alabaster transition-all duration-200 hover:scale-105 hover:border-brandBlue hover:bg-brandPurple/35 focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-4 w-4"
+                  aria-hidden="true"
+                >
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setIsExpanded(true)}
+                data-testid={`${controlsTestIdPrefix}-show-more-${boxNumber}`}
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-brandBlue/45 bg-brand-gradient-subtle px-5 text-xs sm:text-sm font-bold text-alabaster shadow-[0_0_20px_rgba(20,172,243,0.16)] transition-all duration-200 hover:scale-105 hover:border-brandBlue hover:bg-brand-gradient hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brandBlue"
+              >
+                <span>{showMoreLabel}</span>
+              </button>
+            </div>
+
+            <p
+              dir={isAr ? "rtl" : "ltr"}
+              className={`text-[11px] font-medium tracking-[0.12em] uppercase text-pewter/80 ${
+                isAr ? "font-arabic tracking-normal text-xs" : ""
+              }`}
+            >
+              {dragHint}
+            </p>
+          </div>
+        </>
+      )}
     </div>
   );
 }

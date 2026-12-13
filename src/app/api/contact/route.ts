@@ -2,48 +2,113 @@ import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { BUSINESS_CONFIG, CONTACT_DROPDOWN_SERVICES } from "@/data/content";
 
-// Simple in-memory rate limit store per IP
+// Bounded in-memory rate limit store per IP (per-instance; pair with Cloudflare WAF Rate Limiting Rules in multi-instance production)
 const RATE_LIMIT_WINDOW_MS = 60_000; // 1 minute
 const MAX_REQUESTS_PER_WINDOW = 6;
+const MAX_RATE_LIMIT_ENTRIES = 2000;
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
 
 const ALLOWED_SERVICES = new Set(
   CONTACT_DROPDOWN_SERVICES.map((s) => s.title.en)
 );
 
-function sanitizeText(input: unknown, maxLength: number): string {
+const STRICT_EMAIL_REGEX =
+  /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/;
+
+function sanitizeMultilineText(input: unknown, maxLength: number): string {
   if (typeof input !== "string") return "";
   return input
+    .replace(/\r\n?/g, "\n")
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
-    .replace(/[<>]/g, "")
     .trim()
     .slice(0, maxLength);
 }
 
+function sanitizeHeaderValue(input: string, maxLength: number): string {
+  return input
+    .replace(/[\r\n\u0000-\u001F\u007F]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, maxLength);
+}
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;")
+    .replace(/`/g, "&#96;")
+    .replace(/\//g, "&#x2F;");
+}
+
+function resolveClientIp(req: NextRequest): string {
+  // Only trust cf-connecting-ip when Cloudflare proxy verification is explicitly enabled and cf-ray is present
+  const trustCloudflare = process.env.TRUST_CLOUDFLARE_PROXY === "true";
+  const cfIp = req.headers.get("cf-connecting-ip")?.trim();
+  const cfRay = req.headers.get("cf-ray")?.trim();
+  if (trustCloudflare && cfIp && cfRay) {
+    return cfIp.slice(0, 64);
+  }
+
+  const realIp = req.headers.get("x-real-ip")?.trim();
+  if (realIp) {
+    return realIp.slice(0, 64);
+  }
+
+  const forwarded = req.headers.get("x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first.slice(0, 64);
+  }
+
+  return "local";
+}
+
+function checkRateLimit(ip: string, now: number): { allowed: boolean } {
+  const existing = rateLimitMap.get(ip);
+  if (existing) {
+    if (now < existing.resetAt) {
+      if (existing.count >= MAX_REQUESTS_PER_WINDOW) {
+        return { allowed: false };
+      }
+      existing.count += 1;
+      return { allowed: true };
+    }
+    rateLimitMap.delete(ip);
+  }
+
+  // Prune only expired entries when approaching capacity; never evict active entries to prevent bypass
+  if (rateLimitMap.size >= MAX_RATE_LIMIT_ENTRIES) {
+    for (const [key, entry] of rateLimitMap.entries()) {
+      if (now >= entry.resetAt) {
+        rateLimitMap.delete(key);
+      }
+    }
+    if (rateLimitMap.size >= MAX_RATE_LIMIT_ENTRIES) {
+      return { allowed: false };
+    }
+  }
+
+  rateLimitMap.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+  return { allowed: true };
+}
+
 export async function POST(req: NextRequest) {
   try {
-    const ip =
-      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
-      req.headers.get("x-real-ip") ||
-      "local";
-
-    const now = Date.now();
-    const record = rateLimitMap.get(ip);
-    if (record && now < record.resetAt) {
-      if (record.count >= MAX_REQUESTS_PER_WINDOW) {
-        return NextResponse.json(
-          {
-            ok: false,
-            delivered: false,
-            code: "RATE_LIMITED",
-            error: "Too many inquiries submitted recently. Please wait a moment.",
-          },
-          { status: 429 }
-        );
-      }
-      record.count += 1;
-    } else {
-      rateLimitMap.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    const ip = resolveClientIp(req);
+    const { allowed } = checkRateLimit(ip, Date.now());
+    if (!allowed) {
+      return NextResponse.json(
+        {
+          ok: false,
+          delivered: false,
+          code: "RATE_LIMITED",
+          error: "Too many inquiries submitted recently. Please wait a moment.",
+        },
+        { status: 429 }
+      );
     }
 
     const body = await req.json().catch(() => null);
@@ -72,14 +137,22 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const name = sanitizeText(body.name, 140);
-    const email = sanitizeText(body.email, 180);
-    const service = sanitizeText(body.service, 100);
-    const project = sanitizeText(body.project, 4000);
+    const name = sanitizeHeaderValue(
+      sanitizeMultilineText(body.name, 140),
+      140
+    );
+    const email = sanitizeHeaderValue(
+      sanitizeMultilineText(body.email, 180),
+      180
+    );
+    const service = sanitizeHeaderValue(
+      sanitizeMultilineText(body.service, 100),
+      100
+    );
+    const project = sanitizeMultilineText(body.project, 4000);
     const lang = body.lang === "ar" ? "ar" : "en";
 
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!name || !email || !emailRegex.test(email) || !project) {
+    if (!name || !email || !STRICT_EMAIL_REGEX.test(email) || !project) {
       return NextResponse.json(
         {
           ok: false,
@@ -115,9 +188,11 @@ export async function POST(req: NextRequest) {
       timeStyle: "long",
     });
 
-    const emailSubject = `[Helal Media Inquiry] ${name}${
-      service ? ` — ${service}` : ""
-    }`;
+    const emailSubject = sanitizeHeaderValue(
+      `[Helal Media Inquiry] ${name}${service ? ` — ${service}` : ""}`,
+      200
+    );
+    const safeReplyToName = sanitizeHeaderValue(name.replace(/["<>\\]/g, ""), 120);
 
     const textBody = [
       `New Project Inquiry — Helal Media Production`,
@@ -134,6 +209,14 @@ export async function POST(req: NextRequest) {
       `============================================`,
       `Recipient: ${receiverEmail}`,
     ].join("\n");
+
+    const escapedDate = escapeHtml(formattedDate);
+    const escapedName = escapeHtml(name);
+    const escapedEmail = escapeHtml(email);
+    const escapedService = escapeHtml(service || "Not specified (Optional)");
+    const escapedLang = escapeHtml(lang.toUpperCase());
+    const escapedProject = escapeHtml(project);
+    const escapedReceiver = escapeHtml(receiverEmail);
 
     const htmlBody = `
 <!DOCTYPE html>
@@ -154,33 +237,33 @@ export async function POST(req: NextRequest) {
       <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">
         <tr>
           <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: #b7b7bf; font-size: 13px; width: 140px;">Submission Time</td>
-          <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: #ffffff; font-size: 14px; font-weight: 500;">${formattedDate}</td>
+          <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: #ffffff; font-size: 14px; font-weight: 500;">${escapedDate}</td>
         </tr>
         <tr>
           <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: #b7b7bf; font-size: 13px;">Customer Name</td>
-          <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: #ffffff; font-size: 15px; font-weight: 600;">${name}</td>
+          <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: #ffffff; font-size: 15px; font-weight: 600;">${escapedName}</td>
         </tr>
         <tr>
           <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: #b7b7bf; font-size: 13px;">Customer Email</td>
-          <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08);"><a href="mailto:${email}" style="color: #14ACF3; text-decoration: none; font-weight: 500;">${email}</a></td>
+          <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08);"><a href="mailto:${escapedEmail}" style="color: #14ACF3; text-decoration: none; font-weight: 500;">${escapedEmail}</a></td>
         </tr>
         <tr>
           <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: #b7b7bf; font-size: 13px;">Selected Service</td>
-          <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: #F3398D; font-size: 14px; font-weight: 600;">${service || "Not specified (Optional)"}</td>
+          <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: #F3398D; font-size: 14px; font-weight: 600;">${escapedService}</td>
         </tr>
         <tr>
           <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: #b7b7bf; font-size: 13px;">Website Locale</td>
-          <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: #b7b7bf; font-size: 13px;">${lang.toUpperCase()}</td>
+          <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.08); color: #b7b7bf; font-size: 13px;">${escapedLang}</td>
         </tr>
       </table>
 
       <div style="margin-top: 20px;">
         <h3 style="color: #14ACF3; font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; margin: 0 0 12px 0;">Project Description</h3>
-        <div style="background-color: #0b0b0e; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 18px; color: #ffffff; font-size: 14px; line-height: 1.6; white-space: pre-wrap;">${project}</div>
+        <div style="background-color: #0b0b0e; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 18px; color: #ffffff; font-size: 14px; line-height: 1.6; white-space: pre-wrap;">${escapedProject}</div>
       </div>
     </div>
     <div style="background-color: #0d0d10; padding: 16px 28px; text-align: center; border-top: 1px solid rgba(255,255,255,0.08); font-size: 12px; color: #71717a;">
-      Sent automatically from Helal Media Production Contact Form to ${receiverEmail}
+      Sent automatically from Helal Media Production Contact Form to ${escapedReceiver}
     </div>
   </div>
 </body>
@@ -258,8 +341,8 @@ export async function POST(req: NextRequest) {
             code: "DELIVERY_FAILED",
             error:
               lang === "ar"
-                ? "تعذر تسليم الرسالة عبر الخادم. يرجى المحاولة مرة أخرى أو مراسلتنا مباشرة على helal.media0@gmail.com."
-                : "Could not deliver inquiry to webhook transport. Please try again or email helal.media0@gmail.com directly.",
+                ? "تعذر تسليم الرسالة عبر الخادم. يرجى المحاولة مرة أخرى لاحقاً."
+                : "Could not deliver inquiry at this time. Please try again shortly.",
           },
           { status: 502 }
         );
@@ -272,10 +355,14 @@ export async function POST(req: NextRequest) {
     }
 
     // 3. Check SMTP Transport (Gmail App Password, Custom SMTP, etc.)
-    const smtpHost = process.env.SMTP_HOST || (process.env.GMAIL_USER ? "smtp.gmail.com" : undefined);
+    const smtpHost =
+      process.env.SMTP_HOST ||
+      (process.env.GMAIL_USER ? "smtp.gmail.com" : undefined);
     const smtpUser = process.env.SMTP_USER || process.env.GMAIL_USER;
     const smtpPass = process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD;
-    const smtpPort = Number(process.env.SMTP_PORT || (smtpHost === "smtp.gmail.com" ? 465 : 587));
+    const smtpPort = Number(
+      process.env.SMTP_PORT || (smtpHost === "smtp.gmail.com" ? 465 : 587)
+    );
     const smtpSecure = process.env.SMTP_SECURE === "true" || smtpPort === 465;
 
     if (smtpHost && smtpUser && smtpPass) {
@@ -294,7 +381,7 @@ export async function POST(req: NextRequest) {
           process.env.SMTP_FROM_EMAIL ||
           `"Helal Media Inquiries" <${smtpUser}>`,
         to: receiverEmail,
-        replyTo: `"${name}" <${email}>`,
+        replyTo: safeReplyToName ? `"${safeReplyToName}" <${email}>` : email,
         subject: emailSubject,
         text: textBody,
         html: htmlBody,
@@ -306,15 +393,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 4. Honest Configuration Blocker (Section 9):
-    // "If no working delivery integration can be configured, implement the secure endpoint interface
-    // and a clear configuration blocker without displaying a fake success."
+    // 4. Honest Configuration Blocker (without exposing internal/receiver email in payload)
     return NextResponse.json(
       {
         ok: false,
         delivered: false,
         code: "TRANSPORT_UNCONFIGURED",
-        recipient: receiverEmail,
       },
       { status: 503 }
     );
@@ -325,11 +409,9 @@ export async function POST(req: NextRequest) {
         ok: false,
         delivered: false,
         code: "INTERNAL_ERROR",
-        error:
-          "An error occurred while dispatching the message. Please try again or contact us directly at helal.media0@gmail.com.",
+        error: "An error occurred while dispatching the message. Please try again later.",
       },
       { status: 500 }
     );
   }
 }
-

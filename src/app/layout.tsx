@@ -1,6 +1,7 @@
 import React from "react";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import "./fonts.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -11,11 +12,13 @@ export const metadata: Metadata = {
   description:
     "Full-Service Marketing Agency. Your Strategic Creative Partner.",
   icons: {
-    icon: [
-      { url: "/brand/helal-symbol.svg", type: "image/svg+xml" },
-    ],
+    icon: [{ url: "/brand/helal-symbol.svg", type: "image/svg+xml" }],
     apple: [
-      { url: "/brand/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+      {
+        url: "/brand/apple-touch-icon.png",
+        sizes: "180x180",
+        type: "image/png",
+      },
     ],
   },
   openGraph: {
@@ -34,21 +37,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const hdrs = headers();
+  const hdrs = await headers();
   const locale = hdrs.get("x-helal-locale") === "ar" ? "ar" : "en";
   const dir = locale === "ar" ? "rtl" : "ltr";
 
   return (
-    <html
-      lang={locale}
-      dir={dir}
-      suppressHydrationWarning
-    >
+    <html lang={locale} dir={dir} suppressHydrationWarning>
       <body
         className={`min-h-screen flex flex-col bg-obsidian text-alabaster selection:bg-brandPurple selection:text-alabaster ${
           locale === "ar" ? "font-arabic" : "font-sans"

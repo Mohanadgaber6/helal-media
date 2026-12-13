@@ -11,19 +11,24 @@ import { StatsCounterSection } from "@/components/StatsCounterSection";
 import { WhyUsAccordion } from "@/components/WhyUsAccordion";
 import { FinalCTA } from "@/components/FinalCTA";
 
-export function generateMetadata({
+export async function generateMetadata({
   params,
 }: {
-  params: { lang: string };
-}): Metadata {
-  return buildPageMetadata(params.lang, "home", "");
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang } = await params;
+  return buildPageMetadata(lang, "home", "");
 }
 
-export default function HomePage({ params }: { params: { lang: string } }) {
-  if (!isValidLocale(params.lang)) {
+export default async function HomePage({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
+  if (!isValidLocale(lang)) {
     notFound();
   }
-  const lang = params.lang;
 
   /*
     Exact Homepage Section Sequence (Section 3):

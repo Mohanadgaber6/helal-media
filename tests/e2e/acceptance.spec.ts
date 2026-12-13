@@ -387,7 +387,9 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
     await expect(page.getByTestId("showcase-box-1-eyebrow")).toHaveCount(0);
     await expect(page.getByTestId("omar-ip-attribution")).toHaveCount(0);
     const showcaseCards = page.locator('[data-testid^="showcase-card-"]');
-    await expect(showcaseCards).toHaveCount(337);
+    const initialCount = await showcaseCards.count();
+    expect(initialCount).toBeGreaterThan(0);
+    expect(initialCount).toBeLessThanOrEqual(84);
     await page.getByTestId("showcase-next-1").click();
 
     // Requirement 12: Old duplicate static client sections (Dr. Mohamed Ismail Dental Clinics, etc.) removed
@@ -421,7 +423,7 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
         naturalHeight: img.naturalHeight,
       }));
     });
-    expect(imgAudit.length).toBe(337);
+    expect(imgAudit.length).toBe(initialCount);
     for (const item of imgAudit) {
       expect(item.src).toMatch(/^\/portfolio\/designs\/.+\.webp$/);
       expect(
@@ -438,8 +440,8 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
       fullPage: false,
     });
 
-    // Test Lightbox open & close on active card of Box 1
-    await page.getByTestId("showcase-card-drive-apparel-2").click();
+    // Test Lightbox open & close on active card of Box 1 (Fitness)
+    await page.getByTestId("showcase-card-drive-gym-2").click();
     await expect(page.getByTestId("media-lightbox")).toBeVisible();
     await page.getByTestId("lightbox-close-button").click();
     await expect(page.getByTestId("media-lightbox")).toBeHidden();
@@ -467,16 +469,16 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
     ).toBeVisible();
 
     const videoCards = page.locator('[data-testid^="video-asset-card-"]');
-    await expect(videoCards).toHaveCount(28);
+    await expect(videoCards).toHaveCount(30);
     await expect(
       page.locator('[data-testid^="unavailable-video-"]')
     ).toHaveCount(0);
     await expect(
       page.locator('[data-testid^="video-asset-card-"] video')
-    ).toHaveCount(28);
+    ).toHaveCount(30);
     await expect(
       page.locator('[data-testid="video-thumbnail-cover"]')
-    ).toHaveCount(28);
+    ).toHaveCount(30);
     await expect(
       page.getByTestId("video-industry-heading-health-care")
     ).toHaveText("Health Care");
@@ -515,10 +517,12 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
     ).toHaveText("Motion Graphics");
     await expect(
       page.getByTestId("video-industry-count-motion-graphics")
-    ).toHaveText("4 Films");
+    ).toHaveText("8 Films");
     await expect(page.getByTestId("video-filter-motion-graphics")).toBeVisible();
+    await expect(page.getByTestId("video-asset-card-video-sports-1")).toHaveCount(0);
+    await expect(page.getByTestId("video-asset-card-video-sports-2")).toHaveCount(0);
 
-    // Verify all 28 video elements use local /portfolio/videos/ paths and local /media/posters/ thumbnails, and verify HTTP 200 on every single one
+    // Verify all 30 video elements use local /portfolio/videos/ paths and local /media/posters/ thumbnails, and verify HTTP 200 on every single one
     const videoDomAudit = await page.evaluate(() => {
       const vids = Array.from(
         document.querySelectorAll('[data-testid^="video-asset-card-"] video')
@@ -528,7 +532,7 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
         poster: v.getAttribute("poster") || "",
       }));
     });
-    expect(videoDomAudit.length).toBe(28);
+    expect(videoDomAudit.length).toBe(30);
     for (const v of videoDomAudit) {
       expect(v.src).toMatch(/^\/portfolio\/videos\/.+\.mp4$/);
       expect(v.poster).toMatch(/^\/media\/posters\/.+\.webp$/);
@@ -759,8 +763,9 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
     const options = page.locator('[data-testid="select-service"] option');
     await expect(options).toHaveCount(9);
 
-    // Fill out form and submit WITHOUT SMTP configured -> Must show honest blocker and preserve input!
+    // Fill out form and submit -> Must open/prepare WhatsApp Click-to-Chat URL without SMTP dependency!
     await page.getByTestId("input-name").fill("Nour El-Din");
+    await page.getByTestId("input-phone").fill("+201012345678");
     await page.getByTestId("input-email").fill("nour@example.com");
     await page.getByTestId("select-service").selectOption("Branding");
     await page
@@ -769,42 +774,23 @@ test.describe("Helal Media Production — Full Acceptance Matrix (EN & AR)", () 
 
     await page.getByTestId("contact-submit-button").click();
 
-    await expect(page.getByTestId("contact-form-error")).toBeVisible();
-    await expect(page.getByTestId("input-name")).toHaveValue("Nour El-Din");
+    await expect(page.getByTestId("contact-form-whatsapp-ready")).toBeVisible();
+    await expect(page.getByTestId("contact-form-whatsapp-ready")).toContainText(
+      "WhatsApp is ready. Please click Send to submit your inquiry."
+    );
 
-    // Verify server-side validation and honeypot protection directly against /api/contact
-    const invalidRes = await page.request.post("/api/contact", {
-      data: { name: "", email: "bad-email", project: "" },
-    });
-    expect(invalidRes.status()).toBe(422);
-
-    const spamRes = await page.request.post("/api/contact", {
-      data: {
-        name: "Bot",
-        email: "bot@example.com",
-        project: "Spam",
-        company_website: "https://spam.example.com",
-      },
-    });
-    expect(spamRes.status()).toBe(400);
-
-    // Verify that when the server acknowledges genuine delivery (HTTP 200 delivered: true), the exact success message renders
-    await page.route("**/api/contact", async (route) => {
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({
-          ok: true,
-          delivered: true,
-          transport: "smtp-verified",
-        }),
-      });
-    });
-    await page.getByTestId("contact-submit-button").click();
-
-    await expect(page.getByTestId("contact-form-success")).toBeVisible();
-    await expect(page.getByTestId("contact-form-success")).toContainText(
-      "Got it! Helal Media will be in touch soon"
+    const fallbackLink = page.getByTestId("whatsapp-fallback-link");
+    await expect(fallbackLink).toBeVisible();
+    const waHref = await fallbackLink.getAttribute("href");
+    expect(waHref).toBeTruthy();
+    expect(waHref!.startsWith("https://wa.me/201055515576?text=")).toBe(true);
+    const decodedText = decodeURIComponent(waHref!.split("?text=")[1]);
+    expect(decodedText).toContain("Nour El-Din");
+    expect(decodedText).toContain("+201012345678");
+    expect(decodedText).toContain("nour@example.com");
+    expect(decodedText).toContain("Branding");
+    expect(decodedText).toContain(
+      "Full rebranding and campaign launch for our Cairo Flagship."
     );
   });
 

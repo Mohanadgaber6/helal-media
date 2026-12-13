@@ -495,68 +495,99 @@ export const DESIGN_CLIENTS: DesignClientCaseStudy[] = [
  */
 export const DESIGN_SHOWCASE_BOXES: DesignShowcaseBox[] = [
   {
-    "id": "showcase-box-1-drive-apparel",
-    "slug": "drive-apparel",
+    "id": "showcase-box-1-drive-gym",
+    "slug": "drive-gym",
     "eyebrow": {
-      "en": "01 / APPAREL",
-      "ar": "01 / الأزياء والملابس"
+      "en": "01 / FITNESS",
+      "ar": "01 / اللياقة البدنية"
     },
     "title": {
-      "en": "Apparel & Modest Fashion Campaigns",
-      "ar": "حملات الأزياء والملابس العصرية"
+      "en": "Fitness Clubs & Athletic Motivation",
+      "ar": "تصميمات أندية اللياقة البدنية والرياضة"
     },
     "variant": "arc-3d",
     "assetIds": [
-      "drive-apparel-1",
-      "drive-apparel-2",
-      "drive-apparel-3",
-      "drive-apparel-4",
-      "drive-apparel-5",
-      "drive-apparel-6",
-      "drive-apparel-7",
-      "drive-apparel-8"
+      "drive-gym-1",
+      "drive-gym-2",
+      "drive-gym-3",
+      "drive-gym-4",
+      "drive-gym-5",
+      "drive-gym-6",
+      "drive-gym-7",
+      "drive-gym-8",
+      "drive-gym-9",
+      "drive-gym-10",
+      "drive-gym-11",
+      "drive-gym-12",
+      "drive-gym-13",
+      "drive-gym-14",
+      "drive-gym-15",
+      "drive-gym-16",
+      "drive-gym-17",
+      "drive-gym-18",
+      "drive-gym-19",
+      "drive-gym-20",
+      "drive-gym-21",
+      "drive-gym-22",
+      "drive-gym-23",
+      "drive-gym-24",
+      "drive-gym-25",
+      "drive-gym-26",
+      "drive-gym-27"
     ]
   },
   {
-    "id": "showcase-box-2-drive-automotive",
-    "slug": "drive-automotive",
+    "id": "showcase-box-2-drive-fragrance-care",
+    "slug": "drive-fragrance-care",
     "eyebrow": {
-      "en": "02 / AUTOMOTIVE",
-      "ar": "02 / السيارات"
+      "en": "02 / SKINCARE",
+      "ar": "02 / العناية بالبشرة والعطور"
     },
     "title": {
-      "en": "Automotive Care & Performance Creatives",
-      "ar": "تصميمات إبداعية لقطاع السيارات والعناية بها"
+      "en": "Fragrance, Skincare & Personal Care",
+      "ar": "تصميمات العطور والتجميل والعناية الشخصية"
     },
     "variant": "arc-3d",
     "assetIds": [
-      "drive-automotive-1",
-      "drive-automotive-2",
-      "drive-automotive-3",
-      "drive-automotive-4",
-      "drive-automotive-5",
-      "drive-automotive-6",
-      "drive-automotive-7",
-      "drive-automotive-8",
-      "drive-automotive-9",
-      "drive-automotive-10",
-      "drive-automotive-11",
-      "drive-automotive-12",
-      "drive-automotive-13",
-      "drive-automotive-14",
-      "drive-automotive-15",
-      "drive-automotive-16",
-      "drive-automotive-17",
-      "drive-automotive-18",
-      "drive-automotive-19",
-      "drive-automotive-20"
+      "drive-fragrance-care-1",
+      "drive-fragrance-care-2",
+      "drive-fragrance-care-3",
+      "drive-fragrance-care-4",
+      "drive-fragrance-care-5",
+      "drive-fragrance-care-6",
+      "drive-fragrance-care-7",
+      "drive-fragrance-care-8",
+      "drive-fragrance-care-9",
+      "drive-fragrance-care-10",
+      "drive-fragrance-care-11",
+      "drive-fragrance-care-12",
+      "drive-fragrance-care-13",
+      "drive-fragrance-care-14",
+      "drive-fragrance-care-15",
+      "drive-fragrance-care-16",
+      "drive-fragrance-care-17",
+      "drive-fragrance-care-18",
+      "drive-fragrance-care-19",
+      "drive-fragrance-care-20",
+      "drive-fragrance-care-21",
+      "drive-fragrance-care-22",
+      "drive-fragrance-care-23",
+      "drive-fragrance-care-24",
+      "drive-fragrance-care-25",
+      "drive-fragrance-care-26",
+      "drive-fragrance-care-27",
+      "drive-fragrance-care-28",
+      "drive-fragrance-care-29",
+      "drive-fragrance-care-30",
+      "drive-fragrance-care-31",
+      "drive-fragrance-care-32"
     ]
   },
   {
     "id": "showcase-box-3-drive-food-beverage",
     "slug": "drive-food-beverage",
     "eyebrow": {
-      "en": "03 / FOOD & BEVERAGE",
+      "en": "03 / RESTAURANT",
       "ar": "03 / المطاعم والكافيهات"
     },
     "title": {
@@ -620,150 +651,11 @@ export const DESIGN_SHOWCASE_BOXES: DesignShowcaseBox[] = [
     ]
   },
   {
-    "id": "showcase-box-4-drive-fragrance-care",
-    "slug": "drive-fragrance-care",
-    "eyebrow": {
-      "en": "04 / FRAGRANCE & PERSONAL CARE",
-      "ar": "04 / العطور والعناية الشخصية"
-    },
-    "title": {
-      "en": "Fragrance, Skincare & Personal Care",
-      "ar": "تصميمات العطور والتجميل والعناية الشخصية"
-    },
-    "variant": "arc-3d",
-    "assetIds": [
-      "drive-fragrance-care-1",
-      "drive-fragrance-care-2",
-      "drive-fragrance-care-3",
-      "drive-fragrance-care-4",
-      "drive-fragrance-care-5",
-      "drive-fragrance-care-6",
-      "drive-fragrance-care-7",
-      "drive-fragrance-care-8",
-      "drive-fragrance-care-9",
-      "drive-fragrance-care-10",
-      "drive-fragrance-care-11",
-      "drive-fragrance-care-12",
-      "drive-fragrance-care-13",
-      "drive-fragrance-care-14",
-      "drive-fragrance-care-15",
-      "drive-fragrance-care-16",
-      "drive-fragrance-care-17",
-      "drive-fragrance-care-18",
-      "drive-fragrance-care-19",
-      "drive-fragrance-care-20",
-      "drive-fragrance-care-21",
-      "drive-fragrance-care-22",
-      "drive-fragrance-care-23",
-      "drive-fragrance-care-24",
-      "drive-fragrance-care-25",
-      "drive-fragrance-care-26",
-      "drive-fragrance-care-27",
-      "drive-fragrance-care-28",
-      "drive-fragrance-care-29",
-      "drive-fragrance-care-30",
-      "drive-fragrance-care-31",
-      "drive-fragrance-care-32"
-    ]
-  },
-  {
-    "id": "showcase-box-5-drive-furniture",
-    "slug": "drive-furniture",
-    "eyebrow": {
-      "en": "05 / FURNITURE",
-      "ar": "05 / الأثاث والديكور"
-    },
-    "title": {
-      "en": "Furniture & Interior Design Campaigns",
-      "ar": "تصميمات الأثاث والديكور المنزلي"
-    },
-    "variant": "arc-3d",
-    "assetIds": [
-      "drive-furniture-1",
-      "drive-furniture-2",
-      "drive-furniture-3",
-      "drive-furniture-4",
-      "drive-furniture-5",
-      "drive-furniture-6",
-      "drive-furniture-7",
-      "drive-furniture-8",
-      "drive-furniture-9",
-      "drive-furniture-10",
-      "drive-furniture-11",
-      "drive-furniture-12",
-      "drive-furniture-13",
-      "drive-furniture-14",
-      "drive-furniture-15",
-      "drive-furniture-16",
-      "drive-furniture-17",
-      "drive-furniture-18",
-      "drive-furniture-19",
-      "drive-furniture-20",
-      "drive-furniture-21",
-      "drive-furniture-22",
-      "drive-furniture-23",
-      "drive-furniture-24",
-      "drive-furniture-25",
-      "drive-furniture-26",
-      "drive-furniture-27",
-      "drive-furniture-28",
-      "drive-furniture-29",
-      "drive-furniture-30",
-      "drive-furniture-31",
-      "drive-furniture-32",
-      "drive-furniture-33",
-      "drive-furniture-34",
-      "drive-furniture-35"
-    ]
-  },
-  {
-    "id": "showcase-box-6-drive-gym",
-    "slug": "drive-gym",
-    "eyebrow": {
-      "en": "06 / FITNESS & GYM",
-      "ar": "06 / اللياقة البدنية والرياضة"
-    },
-    "title": {
-      "en": "Fitness Clubs & Athletic Motivation",
-      "ar": "تصميمات أندية اللياقة البدنية والرياضة"
-    },
-    "variant": "arc-3d",
-    "assetIds": [
-      "drive-gym-1",
-      "drive-gym-2",
-      "drive-gym-3",
-      "drive-gym-4",
-      "drive-gym-5",
-      "drive-gym-6",
-      "drive-gym-7",
-      "drive-gym-8",
-      "drive-gym-9",
-      "drive-gym-10",
-      "drive-gym-11",
-      "drive-gym-12",
-      "drive-gym-13",
-      "drive-gym-14",
-      "drive-gym-15",
-      "drive-gym-16",
-      "drive-gym-17",
-      "drive-gym-18",
-      "drive-gym-19",
-      "drive-gym-20",
-      "drive-gym-21",
-      "drive-gym-22",
-      "drive-gym-23",
-      "drive-gym-24",
-      "drive-gym-25",
-      "drive-gym-26",
-      "drive-gym-27"
-    ]
-  },
-  {
-    "id": "showcase-box-7-drive-health-care",
+    "id": "showcase-box-4-drive-health-care",
     "slug": "drive-health-care",
     "eyebrow": {
-      "en": "07 / HEALTH CARE",
-      "ar": "07 / الرعاية الصحية والطبية"
+      "en": "04 / MEDICAL",
+      "ar": "04 / القطاع الطبي"
     },
     "title": {
       "en": "Medical Clinics, Dental, Nutrition & Labs",
@@ -863,36 +755,34 @@ export const DESIGN_SHOWCASE_BOXES: DesignShowcaseBox[] = [
     ]
   },
   {
-    "id": "showcase-box-8-drive-logistics",
-    "slug": "drive-logistics",
+    "id": "showcase-box-5-drive-apparel",
+    "slug": "drive-apparel",
     "eyebrow": {
-      "en": "08 / LOGISTIC SERVICE",
-      "ar": "08 / الخدمات اللوجستية"
+      "en": "05 / FASHION",
+      "ar": "05 / الأزياء والملابس"
     },
     "title": {
-      "en": "International Logistics & Freight",
-      "ar": "تصميمات الخدمات اللوجستية والشحن الدولي"
+      "en": "Apparel & Modest Fashion Campaigns",
+      "ar": "حملات الأزياء والملابس العصرية"
     },
     "variant": "arc-3d",
     "assetIds": [
-      "drive-logistics-1",
-      "drive-logistics-2",
-      "drive-logistics-3",
-      "drive-logistics-4",
-      "drive-logistics-5",
-      "drive-logistics-6",
-      "drive-logistics-7",
-      "drive-logistics-8",
-      "drive-logistics-9",
-      "drive-logistics-10"
+      "drive-apparel-1",
+      "drive-apparel-2",
+      "drive-apparel-3",
+      "drive-apparel-4",
+      "drive-apparel-5",
+      "drive-apparel-6",
+      "drive-apparel-7",
+      "drive-apparel-8"
     ]
   },
   {
-    "id": "showcase-box-9-drive-education",
+    "id": "showcase-box-6-drive-education",
     "slug": "drive-education",
     "eyebrow": {
-      "en": "09 / ONLINE EDUCATION",
-      "ar": "09 / التعليم الأكاديمي"
+      "en": "06 / ACADEMY",
+      "ar": "06 / الأكاديميات والتعليم"
     },
     "title": {
       "en": "Academies & Online Learning Platforms",
@@ -907,7 +797,6 @@ export const DESIGN_SHOWCASE_BOXES: DesignShowcaseBox[] = [
       "drive-education-5",
       "drive-education-6",
       "drive-education-7",
-      "drive-education-8",
       "drive-education-9",
       "drive-education-10",
       "drive-education-11",
@@ -939,11 +828,82 @@ export const DESIGN_SHOWCASE_BOXES: DesignShowcaseBox[] = [
     ]
   },
   {
-    "id": "showcase-box-10-drive-real-estate",
+    "id": "showcase-box-7-drive-furniture",
+    "slug": "drive-furniture",
+    "eyebrow": {
+      "en": "07 / FURNITURE",
+      "ar": "07 / الأثاث والديكور"
+    },
+    "title": {
+      "en": "Furniture & Interior Design Campaigns",
+      "ar": "تصميمات الأثاث والديكور المنزلي"
+    },
+    "variant": "arc-3d",
+    "assetIds": [
+      "drive-furniture-1",
+      "drive-furniture-2",
+      "drive-furniture-3",
+      "drive-furniture-4",
+      "drive-furniture-5",
+      "drive-furniture-6",
+      "drive-furniture-7",
+      "drive-furniture-8",
+      "drive-furniture-9",
+      "drive-furniture-10",
+      "drive-furniture-11",
+      "drive-furniture-12",
+      "drive-furniture-13",
+      "drive-furniture-14",
+      "drive-furniture-15",
+      "drive-furniture-16",
+      "drive-furniture-17",
+      "drive-furniture-18",
+      "drive-furniture-19",
+      "drive-furniture-20",
+      "drive-furniture-21",
+      "drive-furniture-22",
+      "drive-furniture-23",
+      "drive-furniture-24",
+      "drive-furniture-25",
+      "drive-furniture-26",
+      "drive-furniture-27",
+      "drive-furniture-28",
+      "drive-furniture-29",
+      "drive-furniture-30",
+      "drive-furniture-31",
+      "drive-furniture-32",
+      "drive-furniture-33",
+      "drive-furniture-34",
+      "drive-furniture-35"
+    ]
+  },
+  {
+    "id": "showcase-box-8-drive-sports",
+    "slug": "drive-sports",
+    "eyebrow": {
+      "en": "08 / SPORT",
+      "ar": "08 / الرياضة"
+    },
+    "title": {
+      "en": "Sports Academies & Swimming Clubs",
+      "ar": "تصميمات الأكاديميات الرياضية والسباحة"
+    },
+    "variant": "arc-3d",
+    "assetIds": [
+      "drive-sports-1",
+      "drive-sports-2",
+      "drive-sports-3",
+      "drive-sports-4",
+      "drive-sports-5",
+      "drive-sports-6"
+    ]
+  },
+  {
+    "id": "showcase-box-9-drive-real-estate",
     "slug": "drive-real-estate",
     "eyebrow": {
-      "en": "10 / REAL ESTATE",
-      "ar": "10 / العقارات"
+      "en": "09 / REAL ESTATE",
+      "ar": "09 / العقارات"
     },
     "title": {
       "en": "Real Estate & Property Developments",
@@ -966,11 +926,11 @@ export const DESIGN_SHOWCASE_BOXES: DesignShowcaseBox[] = [
     ]
   },
   {
-    "id": "showcase-box-11-drive-shipping",
+    "id": "showcase-box-10-drive-shipping",
     "slug": "drive-shipping",
     "eyebrow": {
-      "en": "11 / SHIPPING",
-      "ar": "11 / الشحن والتوصيل"
+      "en": "10 / SHIPPING",
+      "ar": "10 / الشحن والتوصيل"
     },
     "title": {
       "en": "Express Shipping & Delivery Solutions",
@@ -991,24 +951,63 @@ export const DESIGN_SHOWCASE_BOXES: DesignShowcaseBox[] = [
     ]
   },
   {
-    "id": "showcase-box-12-drive-sports",
-    "slug": "drive-sports",
+    "id": "showcase-box-11-drive-automotive",
+    "slug": "drive-automotive",
     "eyebrow": {
-      "en": "12 / SPORTS",
-      "ar": "12 / الأكاديميات الرياضية"
+      "en": "11 / AUTOMOTIVE",
+      "ar": "11 / السيارات"
     },
     "title": {
-      "en": "Sports Academies & Swimming Clubs",
-      "ar": "تصميمات الأكاديميات الرياضية والسباحة"
+      "en": "Automotive Care & Performance Creatives",
+      "ar": "تصميمات إبداعية لقطاع السيارات والعناية بها"
     },
     "variant": "arc-3d",
     "assetIds": [
-      "drive-sports-1",
-      "drive-sports-2",
-      "drive-sports-3",
-      "drive-sports-4",
-      "drive-sports-5",
-      "drive-sports-6"
+      "drive-automotive-1",
+      "drive-automotive-2",
+      "drive-automotive-3",
+      "drive-automotive-4",
+      "drive-automotive-5",
+      "drive-automotive-6",
+      "drive-automotive-7",
+      "drive-automotive-8",
+      "drive-automotive-9",
+      "drive-automotive-10",
+      "drive-automotive-11",
+      "drive-automotive-12",
+      "drive-automotive-13",
+      "drive-automotive-14",
+      "drive-automotive-15",
+      "drive-automotive-16",
+      "drive-automotive-17",
+      "drive-automotive-18",
+      "drive-automotive-19",
+      "drive-automotive-20"
+    ]
+  },
+  {
+    "id": "showcase-box-12-drive-logistics",
+    "slug": "drive-logistics",
+    "eyebrow": {
+      "en": "12 / LOGISTICS",
+      "ar": "12 / الخدمات اللوجستية"
+    },
+    "title": {
+      "en": "International Logistics & Freight",
+      "ar": "تصميمات الخدمات اللوجستية والشحن الدولي"
+    },
+    "variant": "arc-3d",
+    "assetIds": [
+      "drive-logistics-1",
+      "drive-logistics-2",
+      "drive-logistics-3",
+      "drive-logistics-4",
+      "drive-logistics-5",
+      "drive-logistics-6",
+      "drive-logistics-7",
+      "drive-logistics-8",
+      "drive-logistics-9",
+      "drive-logistics-10"
     ]
   }
 ];
@@ -1094,8 +1093,6 @@ export const VIDEO_INDUSTRY_GROUPS: VideoIndustryGroup[] = [
       ar: "مونتاج رياضي مفعم بالحركة والطاقة يترجم شغف التدريب والإنجاز إلى مشاهد ملهمة.",
     },
     assetIds: [
-      "video-sports-1",
-      "video-sports-2",
       "video-sports-3",
       "video-sports-4",
     ],
@@ -1151,6 +1148,10 @@ export const VIDEO_INDUSTRY_GROUPS: VideoIndustryGroup[] = [
       "video-motion-graphics-2",
       "video-motion-graphics-3",
       "video-motion-graphics-4",
+      "video-motion-graphics-5",
+      "video-motion-graphics-6",
+      "video-motion-graphics-7",
+      "video-motion-graphics-8",
     ],
   },
 ];
@@ -1450,6 +1451,8 @@ export const SITE_COPY = {
       form: {
         nameLabel: "Your name",
         namePlaceholder: "Your name",
+        phoneLabel: "Phone number",
+        phonePlaceholder: "+20 100 000 0000 (optional)",
         emailLabel: "Email address",
         emailPlaceholder: "you@company.com",
         serviceLabel: "Service of interest",
@@ -1457,25 +1460,20 @@ export const SITE_COPY = {
         projectLabel: "Tell us about your project",
         projectPlaceholder:
           "Tell us about your brand, goals, timeline, and what you want to achieve...",
-        submitButton: "Send Message",
-        submittingButton: "Sending...",
-        /**
-         * Exact required success message ONLY after genuine server-acknowledged delivery:
-         */
-        successMessage: "Got it! Helal Media will be in touch soon",
+        submitButton: "Continue on WhatsApp",
+        submittingButton: "Opening WhatsApp...",
+        whatsappReadyMessage:
+          "WhatsApp is ready. Please click Send to submit your inquiry.",
+        whatsappFallbackNote:
+          "If WhatsApp did not open automatically, use the button below to launch the pre-filled chat.",
+        whatsappPopupBlockedNote:
+          "Your browser blocked the automatic popup. Click the button below to open WhatsApp with your inquiry.",
+        openWhatsappButton: "Open WhatsApp",
         sendAnother: "Send another inquiry",
         validation: {
           nameRequired: "Please enter your name.",
           emailRequired: "Please enter a valid email address.",
           projectRequired: "Please tell us about your project.",
-        },
-        errors: {
-          unconfigured:
-            "Direct inquiry delivery is awaiting mail server configuration (SMTP/CRM credentials). Your message was validated but could not be dispatched automatically. Please email us directly at helal.media0@gmail.com or call +201055515576.",
-          network:
-            "We couldn’t reach the server right now. Your message is still here — please try again or contact us via email/phone.",
-          rateLimited:
-            "Too many requests submitted recently. Please wait a moment before trying again.",
         },
       },
     },
@@ -1653,6 +1651,8 @@ export const SITE_COPY = {
       form: {
         nameLabel: "اسمك",
         namePlaceholder: "اسمك الكريم",
+        phoneLabel: "رقم الهاتف",
+        phonePlaceholder: "+20 100 000 0000 (اختياري)",
         emailLabel: "البريد الإلكتروني",
         emailPlaceholder: "you@company.com",
         serviceLabel: "الخدمة المهتم بها",
@@ -1660,22 +1660,20 @@ export const SITE_COPY = {
         projectLabel: "احكيلنا عن مشروعك",
         projectPlaceholder:
           "شاركنا تفاصيل علامتك التجارية، أهدافك، والجدول الزمني المقترح...",
-        submitButton: "إرسال الرسالة",
-        submittingButton: "جاري الإرسال...",
-        successMessage: "وصلتنا رسالتك! هلال ميديا هتتواصل معاك قريبًا.",
-        sendAnother: "إرسال رسالة أخرى",
+        submitButton: "إرسال عبر واتساب",
+        submittingButton: "جاري فتح واتساب...",
+        whatsappReadyMessage:
+          "واتساب جاهز الآن. يُرجى الضغط على إرسال داخل واتساب لإتمام إرسال استفسارك.",
+        whatsappFallbackNote:
+          "إذا لم يفتح واتساب تلقائيًا، اضغط على الزر التالي لفتح المحادثة بالرسالة الجاهزة.",
+        whatsappPopupBlockedNote:
+          "قام المتصفح بحظر فتح النافذة تلقائيًا. اضغط على الزر التالي لفتح واتساب وإرسال استفسارك.",
+        openWhatsappButton: "فتح واتساب",
+        sendAnother: "إرسال استفسار آخر",
         validation: {
           nameRequired: "يرجى إدخال اسمك.",
           emailRequired: "يرجى إدخال بريد إلكتروني صحيح.",
           projectRequired: "يرجى كتابة نبذة عن مشروعك.",
-        },
-        errors: {
-          unconfigured:
-            "خدمة الإرسال المباشر عبر الخادم بانتظار ضبط إعدادات البريد (SMTP/CRM). تم التحقق من بيانات رسالتك، ولكن للإرسال الفوري يرجى مراسلتنا مباشرة على helal.media0@gmail.com أو الاتصال على +201055515576.",
-          network:
-            "تعذر الاتصال بالخادم حاليًا. بيانات رسالتك محفوظة — يرجى المحاولة مرة أخرى أو التواصل معنا مباشرة عبر الهاتف أو البريد الإلكتروني.",
-          rateLimited:
-            "تم إرسال عدة طلبات خلال وقت قصير. يرجى الانتظار قليلًا ثم المحاولة مجددًا.",
         },
       },
     },

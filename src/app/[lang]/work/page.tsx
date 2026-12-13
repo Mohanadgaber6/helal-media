@@ -5,18 +5,24 @@ import { isValidLocale } from "@/data/content";
 import { buildPageMetadata } from "@/lib/seo";
 import { WorkPage } from "@/components/WorkPage";
 
-export function generateMetadata({
+export async function generateMetadata({
   params,
 }: {
-  params: { lang: string };
-}): Metadata {
-  return buildPageMetadata(params.lang, "work", "work");
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang } = await params;
+  return buildPageMetadata(lang, "work", "work");
 }
 
-export default function WorkRoute({ params }: { params: { lang: string } }) {
-  if (!isValidLocale(params.lang)) {
+export default async function WorkRoute({
+  params,
+}: {
+  params: Promise<{ lang: string }>;
+}) {
+  const { lang } = await params;
+  if (!isValidLocale(lang)) {
     notFound();
   }
-  return <WorkPage lang={params.lang} />;
+  return <WorkPage lang={lang} />;
 }
 

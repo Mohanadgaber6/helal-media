@@ -630,7 +630,7 @@ function PlayableVideoCard({
             ref={setRefs}
             src={videoSrc}
             poster={asset.posterPath || undefined}
-            preload={autoPlayWhenVisible ? "metadata" : "none"}
+            preload="none"
             playsInline
             muted={isMuted}
             loop={autoPlayWhenVisible}

@@ -5,22 +5,24 @@ import { isValidLocale } from "@/data/content";
 import { buildPageMetadata } from "@/lib/seo";
 import { WebsitesCollection } from "@/components/WebsitesCollection";
 
-export function generateMetadata({
+export async function generateMetadata({
   params,
 }: {
-  params: { lang: string };
-}): Metadata {
-  return buildPageMetadata(params.lang, "websites", "work/websites");
+  params: Promise<{ lang: string }>;
+}): Promise<Metadata> {
+  const { lang } = await params;
+  return buildPageMetadata(lang, "websites", "work/websites");
 }
 
-export default function WebsitesRoute({
+export default async function WebsitesRoute({
   params,
 }: {
-  params: { lang: string };
+  params: Promise<{ lang: string }>;
 }) {
-  if (!isValidLocale(params.lang)) {
+  const { lang } = await params;
+  if (!isValidLocale(lang)) {
     notFound();
   }
-  return <WebsitesCollection lang={params.lang} />;
+  return <WebsitesCollection lang={lang} />;
 }
 
